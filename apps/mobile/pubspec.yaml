@@ -41,6 +41,8 @@ dependencies:
   path_provider: ^2.1.6
   device_info_plus: ^13.3.0
   flutter_launcher_icons: ^0.14.4
+  mobile_scanner: ^7.5.1
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

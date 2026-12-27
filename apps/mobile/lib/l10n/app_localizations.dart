@@ -4489,6 +4489,498 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Disponible vers le {date}'**
   String argentLiberationPrevue(String date);
+
+  /// No description provided for @livraisonAAttribuer.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'un livreur'**
+  String get livraisonAAttribuer;
+
+  /// No description provided for @livraisonAttribuee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur attribué'**
+  String get livraisonAttribuee;
+
+  /// No description provided for @livraisonEnCollecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte en cours'**
+  String get livraisonEnCollecte;
+
+  /// No description provided for @livraisonAuHub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au hub DROPP'**
+  String get livraisonAuHub;
+
+  /// No description provided for @livraisonEnRemise.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours de remise'**
+  String get livraisonEnRemise;
+
+  /// No description provided for @livraisonLivree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée'**
+  String get livraisonLivree;
+
+  /// No description provided for @livraisonAnnulee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison annulée'**
+  String get livraisonAnnulee;
+
+  /// No description provided for @articleACollecter.
+  ///
+  /// In fr, this message translates to:
+  /// **'En préparation'**
+  String get articleACollecter;
+
+  /// No description provided for @articleCollecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecté'**
+  String get articleCollecte;
+
+  /// No description provided for @articleAuHub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au hub'**
+  String get articleAuHub;
+
+  /// No description provided for @articleARemettre.
+  ///
+  /// In fr, this message translates to:
+  /// **'En remise'**
+  String get articleARemettre;
+
+  /// No description provided for @articleRemis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis'**
+  String get articleRemis;
+
+  /// No description provided for @profilSectionLivreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get profilSectionLivreur;
+
+  /// No description provided for @livreurEspaceTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes missions'**
+  String get livreurEspaceTitre;
+
+  /// No description provided for @livreurGainsTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes gains'**
+  String get livreurGainsTitre;
+
+  /// No description provided for @livreurGainsDuJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui : {montant} · {nombre, plural, =0{aucune livraison} =1{1 livraison} other{{nombre} livraisons}}'**
+  String livreurGainsDuJour(String montant, int nombre);
+
+  /// No description provided for @livreurAucuneMission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune mission pour l\'instant'**
+  String get livreurAucuneMission;
+
+  /// No description provided for @livreurAucuneMissionTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les missions attribuées par l\'équipe DROPP apparaissent ici. Tire vers le bas pour actualiser.'**
+  String get livreurAucuneMissionTexte;
+
+  /// No description provided for @livreurLivreesAujourdhui.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrées aujourd\'hui'**
+  String get livreurLivreesAujourdhui;
+
+  /// No description provided for @livreurBoutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =1{1 boutique} other{{nombre} boutiques}}'**
+  String livreurBoutiques(int nombre);
+
+  /// No description provided for @livreurColis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =0{aucun colis} =1{1 colis} other{{nombre} colis}}'**
+  String livreurColis(int nombre);
+
+  /// No description provided for @livreurColisRestants.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =0{tout est remis} =1{1 restant} other{{nombre} restants}}'**
+  String livreurColisRestants(int nombre);
+
+  /// No description provided for @livreurTourneeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tournée'**
+  String get livreurTourneeTitre;
+
+  /// No description provided for @livreurEtapeCollecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte chez les boutiques'**
+  String get livreurEtapeCollecte;
+
+  /// No description provided for @livreurEtapeHub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépôt au hub'**
+  String get livreurEtapeHub;
+
+  /// No description provided for @livreurEtapeRemise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise au client'**
+  String get livreurEtapeRemise;
+
+  /// No description provided for @livreurScannerCollecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner à la collecte'**
+  String get livreurScannerCollecte;
+
+  /// No description provided for @livreurScannerHub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner au hub'**
+  String get livreurScannerHub;
+
+  /// No description provided for @livreurScannerRemise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner chez le client'**
+  String get livreurScannerRemise;
+
+  /// No description provided for @livreurSaisirCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir le code du client'**
+  String get livreurSaisirCode;
+
+  /// No description provided for @livreurAttenteVendeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de confirmation d\'une boutique'**
+  String get livreurAttenteVendeur;
+
+  /// No description provided for @livreurVenteNonConfirmee.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique n\'a pas encore confirmé : rien à collecter pour l\'instant.'**
+  String get livreurVenteNonConfirmee;
+
+  /// No description provided for @livreurAppeler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get livreurAppeler;
+
+  /// No description provided for @livreurCodeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de remise'**
+  String get livreurCodeTitre;
+
+  /// No description provided for @livreurCodeTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande au client son code à 4 chiffres, affiché dans sa commande. 5 essais au plus.'**
+  String get livreurCodeTexte;
+
+  /// No description provided for @livreurValiderRemise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider la remise'**
+  String get livreurValiderRemise;
+
+  /// No description provided for @livreurCodeIncorrect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect. Vérifie-le avec le client.'**
+  String get livreurCodeIncorrect;
+
+  /// No description provided for @livreurRemiseBloquee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise impossible pour l\'instant (trop d\'essais ou colis manquant). Appelle le support DROPP.'**
+  String get livreurRemiseBloquee;
+
+  /// No description provided for @livreurRemiseReussie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande livrée. Merci !'**
+  String get livreurRemiseReussie;
+
+  /// No description provided for @livreurLampe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lampe'**
+  String get livreurLampe;
+
+  /// No description provided for @livreurScanOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nom} : scanné'**
+  String livreurScanOk(String nom);
+
+  /// No description provided for @livreurScanDeja.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nom} : déjà scanné à cette étape'**
+  String livreurScanDeja(String nom);
+
+  /// No description provided for @livreurScanInconnu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étiquette inconnue. Vérifie le code.'**
+  String get livreurScanInconnu;
+
+  /// No description provided for @livreurScanAutreMission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis ne fait pas partie de tes missions.'**
+  String get livreurScanAutreMission;
+
+  /// No description provided for @livreurScanMauvaiseEtape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis ne peut pas être scanné à cette étape.'**
+  String get livreurScanMauvaiseEtape;
+
+  /// No description provided for @livreurScanProgression.
+  ///
+  /// In fr, this message translates to:
+  /// **'{faits} sur {total} colis scannés'**
+  String livreurScanProgression(int faits, int total);
+
+  /// No description provided for @livreurScanTermine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les colis sont scannés.'**
+  String get livreurScanTermine;
+
+  /// No description provided for @livreurSaisieManuelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir le code'**
+  String get livreurSaisieManuelle;
+
+  /// No description provided for @livreurCodeEtiquette.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de l\'étiquette'**
+  String get livreurCodeEtiquette;
+
+  /// No description provided for @livreurValiderCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get livreurValiderCode;
+
+  /// No description provided for @livreurContinuer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get livreurContinuer;
+
+  /// No description provided for @livreurTerminerScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get livreurTerminerScan;
+
+  /// No description provided for @livreurCameraIndisponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra indisponible. Autorise l\'accès à la caméra ou saisis le code imprimé sous le QR.'**
+  String get livreurCameraIndisponible;
+
+  /// No description provided for @livreurGainsEnAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'À verser'**
+  String get livreurGainsEnAttente;
+
+  /// No description provided for @livreurGainsVerses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà versé'**
+  String get livreurGainsVerses;
+
+  /// No description provided for @livreurGainsExplication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu touches 75 % des frais de chaque livraison. L\'équipe DROPP verse tes gains sur ton Mobile Money.'**
+  String get livreurGainsExplication;
+
+  /// No description provided for @livreurLivraisons.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =0{Aucune livraison} =1{1 livraison} other{{nombre} livraisons}}'**
+  String livreurLivraisons(int nombre);
+
+  /// No description provided for @livreurGainVerse.
+  ///
+  /// In fr, this message translates to:
+  /// **'versé'**
+  String get livreurGainVerse;
+
+  /// No description provided for @livreurGainEnAttente.
+  ///
+  /// In fr, this message translates to:
+  /// **'à verser'**
+  String get livreurGainEnAttente;
+
+  /// No description provided for @suiviPreparation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation'**
+  String get suiviPreparation;
+
+  /// No description provided for @suiviCollecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte'**
+  String get suiviCollecte;
+
+  /// No description provided for @suiviHub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hub'**
+  String get suiviHub;
+
+  /// No description provided for @suiviLivree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée'**
+  String get suiviLivree;
+
+  /// No description provided for @suiviCodeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton code de remise'**
+  String get suiviCodeTitre;
+
+  /// No description provided for @suiviCodeTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donne-le au livreur seulement quand tu as tous tes articles en main.'**
+  String get suiviCodeTexte;
+
+  /// No description provided for @suiviLivreur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur : {prenom}'**
+  String suiviLivreur(String prenom);
+
+  /// No description provided for @problemeSignaler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get problemeSignaler;
+
+  /// No description provided for @problemeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get problemeTitre;
+
+  /// No description provided for @problemeArticleManquant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article manquant'**
+  String get problemeArticleManquant;
+
+  /// No description provided for @problemeArticleEndommage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article endommagé'**
+  String get problemeArticleEndommage;
+
+  /// No description provided for @problemeNonConforme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas conforme à l\'annonce'**
+  String get problemeNonConforme;
+
+  /// No description provided for @problemeNonRecu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande non reçue'**
+  String get problemeNonRecu;
+
+  /// No description provided for @problemeAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get problemeAutre;
+
+  /// No description provided for @problemeDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décris le problème'**
+  String get problemeDescription;
+
+  /// No description provided for @problemeDescriptionAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'10 caractères au moins. Le support DROPP te contactera.'**
+  String get problemeDescriptionAide;
+
+  /// No description provided for @problemeArgentBloque.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement de cette boutique reste bloqué le temps du traitement.'**
+  String get problemeArgentBloque;
+
+  /// No description provided for @problemeEnvoyer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get problemeEnvoyer;
+
+  /// No description provided for @problemeEnvoye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement envoyé. Le support te contacte rapidement.'**
+  String get problemeEnvoye;
+
+  /// No description provided for @problemeEnCours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème signalé : le support DROPP te contacte.'**
+  String get problemeEnCours;
+
+  /// No description provided for @problemeImpossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement impossible : déjà en cours, ou délai dépassé. Contacte le support.'**
+  String get problemeImpossible;
+
+  /// No description provided for @venteEtiquettesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étiquettes à coller'**
+  String get venteEtiquettesTitre;
+
+  /// No description provided for @venteEtiquettesTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colle chaque étiquette sur l\'article correspondant (imprimée, ou code recopié lisiblement). Le livreur la scanne à la collecte.'**
+  String get venteEtiquettesTexte;
 }
 
 class _AppLocalizationsDelegate

@@ -335,6 +335,14 @@ class _PageProfilState extends ConsumerState<PageProfil> {
                 l10n.profilDevenirVendeur,
                 () => aller(Routes.devenirVendeur),
               ),
+            if (utilisateur?.estLivreurActif ?? false) ...[
+              section(l10n.profilSectionLivreur),
+              entree(
+                IconesDropp.solidTruck,
+                l10n.livreurEspaceTitre,
+                () => aller(Routes.espaceLivreur),
+              ),
+            ],
             const SizedBox(height: Espacements.l),
             Center(
               child: TextButton.icon(

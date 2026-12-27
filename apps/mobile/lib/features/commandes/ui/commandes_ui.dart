@@ -17,12 +17,15 @@ import '../../../shared/theme/rayons.dart';
 import '../../../shared/theme/typographie.dart';
 import '../../../shared/widgets/etat_vide.dart';
 import '../../../shared/widgets/liste_paginee.dart';
+import '../../../shared/widgets/message_temporaire.dart';
 import '../../../shared/widgets/messages_erreurs.dart';
 import '../../../shared/widgets/squelette.dart';
 import '../../../shared/widgets/vue_erreur.dart';
 import '../../../utils/format.dart';
 import '../data/commandes.dart';
+import 'libelles_livraison.dart';
 import 'page_finaliser_commande.dart';
+import 'suivi_livraison.dart';
 
 final commandeProvider = FutureProvider.autoDispose.family<Commande, String>(
   (ref, id) => ref.watch(commandesRepositoryProvider).obtenir(id),
@@ -350,6 +353,10 @@ class _Detail extends StatelessWidget {
             child: Text(l10n.commandePayerMaintenant),
           ),
         ],
+        if (c.livraison case final suivi?) ...[
+          const SizedBox(height: Espacements.l),
+          CarteSuiviLivraison(suivi: suivi),
+        ],
         if (c.adresse case final a?) ...[
           const SizedBox(height: Espacements.l),
           Row(
@@ -437,6 +444,17 @@ class _Detail extends StatelessWidget {
                                     color: schema.onSurfaceVariant,
                                   ),
                                 ),
+                              if (l.etiquette case final e?
+                                  when sc.statut != StatutCommande.annulee)
+                                Text(
+                                  libelleEtatArticle(l10n, e.etat),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: e.etat == EtatArticle.remis
+                                        ? context.couleursMetier.succes
+                                        : schema.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -473,6 +491,39 @@ class _Detail extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: context.couleursMetier.erreur,
                       ),
+                    ),
+                  ),
+                if (sc.problemeSignale)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Espacements.s),
+                    child: Text(
+                      l10n.problemeEnCours,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.couleursMetier.attente,
+                      ),
+                    ),
+                  )
+                else if (sc.problemeSignalable)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () async {
+                        final envoye = await ouvrirSignalement(
+                          context,
+                          commandeId: c.id,
+                          sousCommande: sc,
+                        );
+                        if (envoye && context.mounted) {
+                          afficherMessageTemporaire(
+                            context,
+                            l10n.problemeEnvoye,
+                          );
+                          surExpiree();
+                        }
+                      },
+                      icon: const FaIcon(IconesDropp.flag, size: 14),
+                      label: Text(l10n.problemeSignaler),
                     ),
                   ),
               ],

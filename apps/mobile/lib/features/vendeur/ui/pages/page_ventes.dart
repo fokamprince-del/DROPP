@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/l10n/contexte_l10n.dart';
@@ -379,6 +380,11 @@ class _PageVenteState extends ConsumerState<PageVente> {
                   subtitle: Text([?l.variante, '× ${l.quantite}'].join(' · ')),
                   trailing: Text(formaterPrix(l.total)),
                 ),
+              if (v.statut == StatutCommande.enCours &&
+                  v.lignes.any((l) => l.etiquette != null)) ...[
+                const SizedBox(height: Espacements.s),
+                _Etiquettes(lignes: v.lignes),
+              ],
               const Divider(),
               ligneMontant(l10n.panierSousTotal, v.sousTotal),
               ligneMontant(l10n.venteCommission, -v.montantCommission),
@@ -506,6 +512,74 @@ class _DialogueRefusState extends State<_DialogueRefus> {
           child: Text(l10n.venteRefuser),
         ),
       ],
+    );
+  }
+}
+
+/// Étiquettes QR à coller sur chaque article avant la collecte : le livreur
+/// les scanne chez la boutique, au hub et chez le client.
+class _Etiquettes extends StatelessWidget {
+  const _Etiquettes({required this.lignes});
+
+  final List<LigneCommande> lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(Espacements.m),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: Rayons.borduresCarte,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.venteEtiquettesTitre, style: theme.textTheme.titleSmall),
+          const SizedBox(height: Espacements.xs),
+          Text(l10n.venteEtiquettesTexte, style: theme.textTheme.bodySmall),
+          const SizedBox(height: Espacements.m),
+          for (final l in lignes)
+            if (l.etiquette case final e?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Espacements.m),
+                child: Row(
+                  children: [
+                    Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.all(4),
+                      child: QrImageView(
+                        data: e.code,
+                        size: 96,
+                        padding: EdgeInsets.zero,
+                        semanticsLabel: e.code,
+                      ),
+                    ),
+                    const SizedBox(width: Espacements.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SelectableText(
+                            e.code,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          Text(
+                            [l.nom, ?l.variante, '× ${l.quantite}'].join(' · '),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
     );
   }
 }

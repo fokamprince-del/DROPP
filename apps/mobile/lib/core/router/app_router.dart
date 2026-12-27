@@ -28,6 +28,10 @@ import '../../features/fil/data/modeles_fil.dart';
 import '../../features/fil/ui/pages/page_accueil.dart';
 import '../../features/fil/ui/pages/page_publication.dart';
 import '../../features/interactions/ui/page_favoris.dart';
+import '../../features/livreur/data/missions.dart';
+import '../../features/livreur/ui/page_espace_livreur.dart';
+import '../../features/livreur/ui/page_mission.dart';
+import '../../features/livreur/ui/page_scan.dart';
 import '../../features/messagerie/data/messagerie.dart';
 import '../../features/messagerie/ui/page_conversations.dart';
 import '../../features/messagerie/ui/page_discussion.dart';
@@ -316,6 +320,38 @@ final routerProvider = Provider<GoRouter>((ref) {
           id: state.pathParameters['id']!,
           initiale: state.extra as Conversation?,
         ),
+      ),
+
+      // ── Livreur ──
+      GoRoute(
+        path: Routes.espaceLivreur,
+        builder: (context, state) => const PageEspaceLivreur(),
+        routes: [
+          GoRoute(
+            path: 'gains',
+            builder: (context, state) => const PageGainsLivreur(),
+          ),
+          GoRoute(
+            path: 'missions/:id',
+            builder: (context, state) =>
+                PageMission(id: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'scan',
+                pageBuilder: (context, state) => MaterialPage<void>(
+                  fullscreenDialog: true,
+                  child: PageScan(
+                    missionId: state.pathParameters['id']!,
+                    etape: EtapeScan.values.firstWhere(
+                      (e) => e.valeur == state.uri.queryParameters['etape'],
+                      orElse: () => EtapeScan.collecte,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
 
       // ── Vendeur ──

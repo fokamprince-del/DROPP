@@ -116,6 +116,102 @@ enum StatutCommande {
       .firstWhere((s) => s.valeur == valeur, orElse: () => nouvelle);
 }
 
+/// Avancement d'un article dans la livraison (étiquette QR).
+enum EtatArticle {
+  aCollecter('A_COLLECTER'),
+  collecte('COLLECTE'),
+  auHub('AU_HUB'),
+  aRemettre('A_REMETTRE'),
+  remis('REMIS');
+
+  const EtatArticle(this.valeur);
+  final String valeur;
+
+  static EtatArticle depuis(Object? v) => EtatArticle.values.firstWhere(
+    (e) => e.valeur == v,
+    orElse: () => aCollecter,
+  );
+}
+
+/// Étiquette QR d'un article, créée quand le vendeur confirme sa vente.
+class EtiquetteArticle {
+  const EtiquetteArticle({required this.code, required this.etat});
+
+  /// Contenu du QR, aussi lisible à la main : « DRP-XK39PQ ».
+  final String code;
+  final EtatArticle etat;
+
+  static EtiquetteArticle? depuis(Object? json) => json is Map
+      ? EtiquetteArticle(
+          code: json['code'] as String,
+          etat: EtatArticle.depuis(json['statut']),
+        )
+      : null;
+}
+
+/// Statut de la livraison d'une commande (mission).
+enum StatutLivraison {
+  aAttribuer('A_ATTRIBUER'),
+  attribuee('ATTRIBUEE'),
+  enCollecte('EN_COLLECTE'),
+  auHub('AU_HUB'),
+  enRemise('EN_REMISE'),
+  livree('LIVREE'),
+  annulee('ANNULEE');
+
+  const StatutLivraison(this.valeur);
+  final String valeur;
+
+  static StatutLivraison depuis(Object? v) => StatutLivraison.values.firstWhere(
+    (s) => s.valeur == v,
+    orElse: () => aAttribuer,
+  );
+}
+
+/// Suivi côté client : étape, livreur, code de remise à lui donner.
+class SuiviLivraison {
+  const SuiviLivraison({
+    required this.statut,
+    this.codeRemise,
+    this.dateLivraison,
+    this.livreurPrenom,
+    this.livreurTelephone,
+  });
+
+  final StatutLivraison statut;
+
+  /// À donner au livreur à la remise ; `null` une fois livrée.
+  final String? codeRemise;
+  final DateTime? dateLivraison;
+  final String? livreurPrenom;
+  final String? livreurTelephone;
+
+  factory SuiviLivraison.fromJson(Map<String, dynamic> json) {
+    final livreur = json['livreur'] as Map<String, dynamic>?;
+    return SuiviLivraison(
+      statut: StatutLivraison.depuis(json['statut']),
+      codeRemise: json['codeRemise'] as String?,
+      dateLivraison: json['dateLivraison'] == null
+          ? null
+          : dateDepuis(json['dateLivraison']),
+      livreurPrenom: livreur?['prenom'] as String?,
+      livreurTelephone: livreur?['telephone'] as String?,
+    );
+  }
+}
+
+/// Motifs de « Signaler un problème » (mêmes valeurs que l'API).
+enum MotifProbleme {
+  articleManquant('ARTICLE_MANQUANT'),
+  articleEndommage('ARTICLE_ENDOMMAGE'),
+  nonConforme('NON_CONFORME'),
+  nonRecu('NON_RECU'),
+  autre('AUTRE');
+
+  const MotifProbleme(this.valeur);
+  final String valeur;
+}
+
 /// Article commandé, figé au moment de la commande (nom, variante, prix).
 class LigneCommande {
   const LigneCommande({
@@ -125,6 +221,7 @@ class LigneCommande {
     required this.prixUnitaire,
     this.produitId,
     this.variante,
+    this.etiquette,
   });
 
   final String id;
@@ -138,6 +235,9 @@ class LigneCommande {
   /// « M · Rouge » (attributs) ou nom de la variante.
   final String? variante;
 
+  /// Étiquette QR, une fois la vente confirmée par le vendeur.
+  final EtiquetteArticle? etiquette;
+
   num get total => prixUnitaire * quantite;
 
   factory LigneCommande.fromJson(Map<String, dynamic> json) => LigneCommande(
@@ -147,6 +247,7 @@ class LigneCommande {
     quantite: (json['quantite'] as num).toInt(),
     prixUnitaire: lireMontant(json['prixUnitaire']),
     variante: descriptionVariante(json['varianteSnapshot']),
+    etiquette: EtiquetteArticle.depuis(json['etiquette']),
   );
 }
 
@@ -172,6 +273,7 @@ class SousCommande {
     this.boutiqueNom,
     this.fraisLivraison = 0,
     this.motifRefus,
+    this.problemeSignale = false,
   });
 
   final String id;
@@ -189,6 +291,17 @@ class SousCommande {
   /// Raison donnée par le vendeur (ou le système) en cas de refus.
   final String? motifRefus;
 
+  /// Un signalement est en cours de traitement par le support.
+  final bool problemeSignale;
+
+  /// Un problème peut être signalé une fois la vente confirmée, avant la
+  /// libération de l'argent (l'API tranche sur le délai).
+  bool get problemeSignalable =>
+      !problemeSignale &&
+      (statut == StatutCommande.enCours ||
+          statut == StatutCommande.expediee ||
+          statut == StatutCommande.livree);
+
   factory SousCommande.fromJson(Map<String, dynamic> json) => SousCommande(
     id: json['id'] as String,
     boutiqueId: json['vendeurId'] as String,
@@ -197,6 +310,7 @@ class SousCommande {
     montantTotal: lireMontant(json['montantTotal']),
     fraisLivraison: lireMontant(json['fraisLivraison'] ?? 0),
     motifRefus: json['motifRefus'] as String?,
+    problemeSignale: json['probleme'] != null,
     lignes: (json['lignes'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>()
         .map(LigneCommande.fromJson)
@@ -215,6 +329,7 @@ class Commande {
     this.creneau,
     this.adresse,
     this.paiement,
+    this.livraison,
     DateTime? echeancePaiement,
   }) : _echeance = echeancePaiement;
 
@@ -231,6 +346,9 @@ class Commande {
 
   /// Dernier paiement (détail seulement, pas dans la liste).
   final Paiement? paiement;
+
+  /// Suivi de livraison (détail seulement), dès la première vente confirmée.
+  final SuiviLivraison? livraison;
   final DateTime? _echeance;
 
   num get sousTotal => montantTotal - fraisLivraison;
@@ -265,6 +383,9 @@ class Commande {
       ),
       _ => null,
     },
+    livraison: json['livraison'] is Map<String, dynamic>
+        ? SuiviLivraison.fromJson(json['livraison'] as Map<String, dynamic>)
+        : null,
     echeancePaiement: json['echeancePaiement'] == null
         ? null
         : dateDepuis(json['echeancePaiement']),
@@ -336,6 +457,23 @@ class CommandesRepository {
   /// `GET /commandes/:id` : 404 si elle n'appartient pas à l'utilisateur.
   Future<Commande> obtenir(String id) async =>
       Commande.fromJson(await _api.get<Map<String, dynamic>>('/commandes/$id'));
+
+  /// `POST /commandes/:id/probleme` : ouvre un signalement sur la part d'une
+  /// boutique ; son argent reste bloqué le temps du traitement (409 si un
+  /// signalement est déjà ouvert ou si le délai est dépassé).
+  Future<void> signalerProbleme(
+    String commandeId, {
+    required String sousCommandeId,
+    required MotifProbleme motif,
+    required String description,
+  }) => _api.post<Map<String, dynamic>>(
+    '/commandes/$commandeId/probleme',
+    data: {
+      'sousCommandeId': sousCommandeId,
+      'motif': motif.valeur,
+      'description': description.trim(),
+    },
+  );
 
   /// `POST /commandes/:id/annuler` : seulement en attente de paiement
   /// (409 sinon).

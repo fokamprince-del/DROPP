@@ -74,6 +74,12 @@ abstract final class Routes {
   static String vente(String id) => '$ventes/$id';
   static const monArgent = '/vendeur/argent';
   static const kycCni = '/devenir-vendeur/cni';
+
+  // Livreur (comptes créés par l'équipe)
+  static const espaceLivreur = '/livreur';
+  static String mission(String id) => '$espaceLivreur/missions/$id';
+  static String scanMission(String id) => '$espaceLivreur/missions/$id/scan';
+  static const gainsLivreur = '/livreur/gains';
   static const kycInformations = '/devenir-vendeur/informations';
   static const kycSelfie = '/devenir-vendeur/selfie';
   static const kycRecapitulatif = '/devenir-vendeur/recapitulatif';
@@ -103,6 +109,7 @@ const prefixesConnexion = [
   Routes.commandes,
   Routes.conversations,
   Routes.notifications,
+  Routes.espaceLivreur,
 ];
 
 /// Préfixes qui demandent un téléphone vérifié (même règle que l'API).
@@ -111,7 +118,11 @@ const prefixesTelephone = [
   Routes.conversations,
   Routes.devenirVendeur,
   Routes.espaceVendeur,
+  Routes.espaceLivreur,
 ];
+
+/// Préfixes réservés aux livreurs actifs.
+const prefixesLivreur = [Routes.espaceLivreur];
 
 /// Préfixes réservés aux vendeurs.
 const prefixesVendeur = [Routes.espaceVendeur];

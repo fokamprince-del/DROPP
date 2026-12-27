@@ -2648,4 +2648,316 @@ class AppLocalizationsEn extends AppLocalizations {
   String argentLiberationPrevue(String date) {
     return 'Available around $date';
   }
+
+  @override
+  String get livraisonAAttribuer => 'Waiting for a rider';
+
+  @override
+  String get livraisonAttribuee => 'Rider assigned';
+
+  @override
+  String get livraisonEnCollecte => 'Pickup in progress';
+
+  @override
+  String get livraisonAuHub => 'At the DROPP hub';
+
+  @override
+  String get livraisonEnRemise => 'Being delivered';
+
+  @override
+  String get livraisonLivree => 'Delivered';
+
+  @override
+  String get livraisonAnnulee => 'Delivery cancelled';
+
+  @override
+  String get articleACollecter => 'Being prepared';
+
+  @override
+  String get articleCollecte => 'Picked up';
+
+  @override
+  String get articleAuHub => 'At the hub';
+
+  @override
+  String get articleARemettre => 'Out for delivery';
+
+  @override
+  String get articleRemis => 'Delivered';
+
+  @override
+  String get profilSectionLivreur => 'Delivery';
+
+  @override
+  String get livreurEspaceTitre => 'My deliveries';
+
+  @override
+  String get livreurGainsTitre => 'My earnings';
+
+  @override
+  String livreurGainsDuJour(String montant, int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre deliveries',
+      one: '1 delivery',
+      zero: 'no deliveries',
+    );
+    return 'Today: $montant · $_temp0';
+  }
+
+  @override
+  String get livreurAucuneMission => 'No deliveries yet';
+
+  @override
+  String get livreurAucuneMissionTexte =>
+      'Deliveries assigned by the DROPP team show up here. Pull down to refresh.';
+
+  @override
+  String get livreurLivreesAujourdhui => 'Delivered today';
+
+  @override
+  String livreurBoutiques(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre shops',
+      one: '1 shop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livreurColis(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre parcels',
+      one: '1 parcel',
+      zero: 'no parcels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livreurColisRestants(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre left',
+      one: '1 left',
+      zero: 'all delivered',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livreurTourneeTitre => 'Route';
+
+  @override
+  String get livreurEtapeCollecte => 'Pickup at the shops';
+
+  @override
+  String get livreurEtapeHub => 'Drop-off at the hub';
+
+  @override
+  String get livreurEtapeRemise => 'Handover to the customer';
+
+  @override
+  String get livreurScannerCollecte => 'Scan at pickup';
+
+  @override
+  String get livreurScannerHub => 'Scan at the hub';
+
+  @override
+  String get livreurScannerRemise => 'Scan at the customer\'s';
+
+  @override
+  String get livreurSaisirCode => 'Enter the customer\'s code';
+
+  @override
+  String get livreurAttenteVendeur => 'Waiting for a shop to confirm';
+
+  @override
+  String get livreurVenteNonConfirmee =>
+      'The shop hasn\'t confirmed yet: nothing to pick up for now.';
+
+  @override
+  String get livreurAppeler => 'Call';
+
+  @override
+  String get livreurCodeTitre => 'Handover code';
+
+  @override
+  String get livreurCodeTexte =>
+      'Ask the customer for the 4-digit code shown in their order. 5 attempts at most.';
+
+  @override
+  String get livreurValiderRemise => 'Confirm handover';
+
+  @override
+  String get livreurCodeIncorrect => 'Wrong code. Check it with the customer.';
+
+  @override
+  String get livreurRemiseBloquee =>
+      'Handover not possible right now (too many attempts or missing parcel). Call DROPP support.';
+
+  @override
+  String get livreurRemiseReussie => 'Order delivered. Thank you!';
+
+  @override
+  String get livreurLampe => 'Torch';
+
+  @override
+  String livreurScanOk(String nom) {
+    return '$nom: scanned';
+  }
+
+  @override
+  String livreurScanDeja(String nom) {
+    return '$nom: already scanned at this step';
+  }
+
+  @override
+  String get livreurScanInconnu => 'Unknown label. Check the code.';
+
+  @override
+  String get livreurScanAutreMission =>
+      'This parcel isn\'t part of your deliveries.';
+
+  @override
+  String get livreurScanMauvaiseEtape =>
+      'This parcel can\'t be scanned at this step.';
+
+  @override
+  String livreurScanProgression(int faits, int total) {
+    return '$faits of $total parcels scanned';
+  }
+
+  @override
+  String get livreurScanTermine => 'All parcels are scanned.';
+
+  @override
+  String get livreurSaisieManuelle => 'Enter code';
+
+  @override
+  String get livreurCodeEtiquette => 'Label code';
+
+  @override
+  String get livreurValiderCode => 'Confirm';
+
+  @override
+  String get livreurContinuer => 'Continue';
+
+  @override
+  String get livreurTerminerScan => 'Done';
+
+  @override
+  String get livreurCameraIndisponible =>
+      'Camera unavailable. Allow camera access or type the code printed under the QR.';
+
+  @override
+  String get livreurGainsEnAttente => 'To be paid';
+
+  @override
+  String get livreurGainsVerses => 'Paid';
+
+  @override
+  String get livreurGainsExplication =>
+      'You earn 75% of each delivery fee. The DROPP team pays your earnings to your Mobile Money.';
+
+  @override
+  String livreurLivraisons(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre deliveries',
+      one: '1 delivery',
+      zero: 'No deliveries',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livreurGainVerse => 'paid';
+
+  @override
+  String get livreurGainEnAttente => 'to be paid';
+
+  @override
+  String get suiviPreparation => 'Preparing';
+
+  @override
+  String get suiviCollecte => 'Pickup';
+
+  @override
+  String get suiviHub => 'Hub';
+
+  @override
+  String get suiviLivree => 'Delivered';
+
+  @override
+  String get suiviCodeTitre => 'Your handover code';
+
+  @override
+  String get suiviCodeTexte =>
+      'Only give it to the rider once you have all your items.';
+
+  @override
+  String suiviLivreur(String prenom) {
+    return 'Rider: $prenom';
+  }
+
+  @override
+  String get problemeSignaler => 'Report a problem';
+
+  @override
+  String get problemeTitre => 'Report a problem';
+
+  @override
+  String get problemeArticleManquant => 'Missing item';
+
+  @override
+  String get problemeArticleEndommage => 'Damaged item';
+
+  @override
+  String get problemeNonConforme => 'Not as described';
+
+  @override
+  String get problemeNonRecu => 'Order not received';
+
+  @override
+  String get problemeAutre => 'Other';
+
+  @override
+  String get problemeDescription => 'Describe the problem';
+
+  @override
+  String get problemeDescriptionAide =>
+      'At least 10 characters. DROPP support will contact you.';
+
+  @override
+  String get problemeArgentBloque =>
+      'This shop\'s payment stays on hold while we look into it.';
+
+  @override
+  String get problemeEnvoyer => 'Send';
+
+  @override
+  String get problemeEnvoye => 'Report sent. Support will contact you shortly.';
+
+  @override
+  String get problemeEnCours =>
+      'Problem reported: DROPP support will contact you.';
+
+  @override
+  String get problemeImpossible =>
+      'Can\'t report: already in progress or too late. Contact support.';
+
+  @override
+  String get venteEtiquettesTitre => 'Labels to attach';
+
+  @override
+  String get venteEtiquettesTexte =>
+      'Attach each label to its item (printed, or the code written clearly). The rider scans it at pickup.';
 }
