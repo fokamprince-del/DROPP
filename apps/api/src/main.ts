@@ -1,3 +1,6 @@
+// Doit rester le premier import : Sentry s'initialise avant le reste.
+import './instrument.js';
+
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';

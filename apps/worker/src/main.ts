@@ -1,3 +1,6 @@
+// Doit rester le premier import : Sentry s'initialise avant le reste.
+import './instrument.js';
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { Logger } from '@nestjs/common';

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 
+import { ErreursServeurFilter } from './infrastructure/http/erreurs-serveur.filter.js';
 import { PrismaExceptionFilter } from './infrastructure/http/prisma-exception.filter.js';
 
 /** Version de l'API dans l'URL : les apps installées gardent un contrat stable. */
@@ -26,7 +27,11 @@ export function configurerApplication(app: NestExpressApplication): void {
       forbidNonWhitelisted: true,
     }),
   );
-  app.useGlobalFilters(new PrismaExceptionFilter());
+  // Le dernier filtre est essayé en premier : Prisma, puis le filet Sentry.
+  app.useGlobalFilters(
+    new ErreursServeurFilter(app.getHttpAdapter()),
+    new PrismaExceptionFilter(),
+  );
 
   const trustProxy = config.getOrThrow<number>('app.trustProxy');
   if (trustProxy > 0) app.set('trust proxy', trustProxy);

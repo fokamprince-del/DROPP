@@ -11,6 +11,10 @@ abstract final class Environnement {
     defaultValue: 'http://10.0.2.2:3000/v1',
   );
 
+  /// Suivi des plantages (Sentry). Vide = désactivé (dev, tests).
+  /// Build de production : `--dart-define=SENTRY_DSN=https://…`.
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
   /// Origine du serveur (sans /v1), pour Socket.IO (namespace /temps-reel).
   static String get origineServeur =>
       Uri.parse(apiUrl).replace(path: '').toString();

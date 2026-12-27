@@ -1,5 +1,7 @@
 import Joi from 'joi';
 
+import { refusModeTestProduction } from './mode-test.js';
+
 const DUREE = /^[1-9]\d*[smhd]$/;
 
 export const validationSchema = Joi.object({
@@ -160,4 +162,19 @@ export const validationSchema = Joi.object({
   R2_UPLOAD_URL_TTL: Joi.number().integer().min(60).max(3600).default(600),
   // true uniquement avec un domaine perso + Transformations activées (pas r2.dev).
   R2_TRANSFORMATIONS_IMAGES: Joi.boolean().default(false),
-});
+
+  // Recette en conditions réelles seulement : laisse démarrer la production
+  // avec le code OTP fixe, les comptes de test ou la démo. À retirer avant
+  // l'ouverture (voir docs/mise-en-production.md).
+  AUTORISER_MODE_TEST_PRODUCTION: Joi.boolean().default(false),
+
+  // Suivi des erreurs (Sentry). Vide : désactivé.
+  SENTRY_DSN: Joi.string().uri({ scheme: ['https'] }).allow('').default(''),
+  SENTRY_ENVIRONNEMENT: Joi.string().trim().allow('').default(''),
+})
+  .unknown(true)
+  .custom((env: Record<string, unknown>) => {
+    const refus = refusModeTestProduction(env);
+    if (refus) throw new Error(refus);
+    return env;
+  });
