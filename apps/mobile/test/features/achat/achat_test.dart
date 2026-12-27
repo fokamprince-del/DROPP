@@ -256,12 +256,33 @@ void main() {
       );
     });
 
-    test('passer une commande n’envoie pas de corps', () async {
+    test('passer une commande envoie quartier, repère et créneau', () async {
       final api = FauxApi((_, _) => commandeJson());
-      await CommandesRepository(api).passer();
+      await CommandesRepository(api).passer(
+        zoneId: 'z1',
+        lieu: ' Carrefour Agip ',
+        indications: '  ',
+        creneau: Creneau.apresMidi,
+      );
+      expect(api.appels, ['POST /commandes']);
+      expect(api.dernierCorps, {
+        'zoneId': 'z1',
+        'adresse': {'lieu': 'Carrefour Agip'},
+        'creneau': 'APRES_MIDI',
+      });
       await CommandesRepository(api).annuler('c1');
-      expect(api.appels, ['POST /commandes', 'POST /commandes/c1/annuler']);
       expect(api.dernierCorps, isNull);
+    });
+
+    test('payer envoie le moyen et le numéro', () async {
+      final api = FauxApi((_, _) => commandeJson());
+      await CommandesRepository(api)
+          .payer('c1', moyen: MoyenPaiement.orange, telephone: '+237690123456');
+      expect(api.appels, ['POST /commandes/c1/paiement']);
+      expect(api.dernierCorps, {
+        'moyen': 'MOBILE_MONEY_ORANGE',
+        'telephone': '+237690123456',
+      });
     });
   });
 

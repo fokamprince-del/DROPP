@@ -22,6 +22,7 @@ import '../../../shared/widgets/squelette.dart';
 import '../../../shared/widgets/vue_erreur.dart';
 import '../../../utils/format.dart';
 import '../data/commandes.dart';
+import 'page_finaliser_commande.dart';
 
 final commandeProvider = FutureProvider.autoDispose.family<Commande, String>(
   (ref, id) => ref.watch(commandesRepositoryProvider).obtenir(id),
@@ -320,7 +321,7 @@ class _Detail extends StatelessWidget {
         ),
         if (c.statut == StatutCommande.enAttentePaiement) ...[
           const SizedBox(height: Espacements.m),
-          _Minuteur(echeance: c.echeancePaiement, surFin: surExpiree),
+          MinuteurPaiement(echeance: c.echeancePaiement, surFin: surExpiree),
           const SizedBox(height: Espacements.s),
           Container(
             padding: const EdgeInsets.all(Espacements.m),
@@ -335,12 +336,52 @@ class _Detail extends StatelessWidget {
                 const SizedBox(width: Espacements.s),
                 Expanded(
                   child: Text(
-                    l10n.commandePaiementBientot,
+                    l10n.commandeAPayer,
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: Espacements.s),
+          FilledButton(
+            onPressed: () =>
+                unawaited(context.push<void>(Routes.paiementCommande(c.id))),
+            child: Text(l10n.commandePayerMaintenant),
+          ),
+        ],
+        if (c.adresse case final a?) ...[
+          const SizedBox(height: Espacements.l),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FaIcon(IconesDropp.location, size: 18, color: schema.primary),
+              const SizedBox(width: Espacements.s),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      [?a.quartier, a.ville].join(', '),
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    Text(a.lieu, style: theme.textTheme.bodySmall),
+                    if (a.indications case final i? when i.isNotEmpty)
+                      Text(
+                        i,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: schema.onSurfaceVariant,
+                        ),
+                      ),
+                    if (c.creneau case final cr?)
+                      Text(
+                        libelleCreneau(l10n, cr),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: Espacements.l),
@@ -355,16 +396,24 @@ class _Detail extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                InkWell(
-                  onTap: () => unawaited(
-                    context.push<void>(Routes.boutique(sc.boutiqueId)),
-                  ),
-                  child: Text(
-                    sc.boutiqueNom ?? '—',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => unawaited(
+                          context.push<void>(Routes.boutique(sc.boutiqueId)),
+                        ),
+                        child: Text(
+                          sc.boutiqueNom ?? '—',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (c.sousCommandes.length > 1 && sc.statut != c.statut)
+                      PastilleStatut(statut: sc.statut),
+                  ],
                 ),
                 const SizedBox(height: Espacements.s),
                 for (final l in sc.lignes)
@@ -398,6 +447,34 @@ class _Detail extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (sc.fraisLivraison > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.panierLivraison,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          formaterPrix(sc.fraisLivraison),
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                if (sc.motifRefus case final m?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Espacements.s),
+                    child: Text(
+                      l10n.commandeRefusee(m),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.couleursMetier.erreur,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -423,12 +500,13 @@ class _Detail extends StatelessWidget {
             ),
           ],
         ),
-        Text(
-          l10n.panierLivraisonPlusTard,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: schema.onSurfaceVariant,
+        if (c.fraisLivraison > 0)
+          Text(
+            l10n.commandeDontLivraison(formaterPrix(c.fraisLivraison)),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: schema.onSurfaceVariant,
+            ),
           ),
-        ),
         if (c.annulable) ...[
           const SizedBox(height: Espacements.xl),
           OutlinedButton(
@@ -446,17 +524,21 @@ class _Detail extends StatelessWidget {
 
 /// Temps restant pour payer ; à zéro, relit la commande (annulée par le
 /// serveur).
-class _Minuteur extends StatefulWidget {
-  const _Minuteur({required this.echeance, required this.surFin});
+class MinuteurPaiement extends StatefulWidget {
+  const MinuteurPaiement({
+    super.key,
+    required this.echeance,
+    required this.surFin,
+  });
 
   final DateTime echeance;
   final VoidCallback surFin;
 
   @override
-  State<_Minuteur> createState() => _MinuteurState();
+  State<MinuteurPaiement> createState() => _MinuteurPaiementState();
 }
 
-class _MinuteurState extends State<_Minuteur> {
+class _MinuteurPaiementState extends State<MinuteurPaiement> {
   Timer? _minuteur;
   late Duration _restant = _calculer();
   bool _finSignalee = false;

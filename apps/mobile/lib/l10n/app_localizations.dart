@@ -3925,6 +3925,570 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Story en ligne pour 24 h.'**
   String get vendeurStoryEnLigne;
+
+  /// No description provided for @creneauMatin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matin · 8 h – 12 h'**
+  String get creneauMatin;
+
+  /// No description provided for @creneauApresMidi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après-midi · 12 h – 16 h'**
+  String get creneauApresMidi;
+
+  /// No description provided for @creneauSoir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soir · 16 h – 20 h'**
+  String get creneauSoir;
+
+  /// No description provided for @moyenMtn.
+  ///
+  /// In fr, this message translates to:
+  /// **'MTN Mobile Money'**
+  String get moyenMtn;
+
+  /// No description provided for @moyenOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange Money'**
+  String get moyenOrange;
+
+  /// No description provided for @panierFraisBoutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison {prix}'**
+  String panierFraisBoutique(String prix);
+
+  /// No description provided for @panierLivraisonSelonQuartier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Selon ton quartier'**
+  String get panierLivraisonSelonQuartier;
+
+  /// No description provided for @finaliserTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Finaliser la commande'**
+  String get finaliserTitre;
+
+  /// No description provided for @finaliserLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get finaliserLivraison;
+
+  /// No description provided for @finaliserQuartier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get finaliserQuartier;
+
+  /// No description provided for @finaliserChoisirQuartier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis ton quartier'**
+  String get finaliserChoisirQuartier;
+
+  /// No description provided for @finaliserLieu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu de livraison'**
+  String get finaliserLieu;
+
+  /// No description provided for @finaliserLieuExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Carrefour Agip, immeuble bleu'**
+  String get finaliserLieuExemple;
+
+  /// No description provided for @finaliserIndications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indications pour le livreur (facultatif)'**
+  String get finaliserIndications;
+
+  /// No description provided for @finaliserIndicationsExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : appeler en arrivant, 2e étage'**
+  String get finaliserIndicationsExemple;
+
+  /// No description provided for @finaliserCreneau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créneau de livraison'**
+  String get finaliserCreneau;
+
+  /// No description provided for @finaliserPaiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement'**
+  String get finaliserPaiement;
+
+  /// No description provided for @finaliserChoisirMoyen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis MTN ou Orange et indique un numéro valide.'**
+  String get finaliserChoisirMoyen;
+
+  /// No description provided for @finaliserNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Mobile Money'**
+  String get finaliserNumero;
+
+  /// No description provided for @finaliserNumeroAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande de paiement arrive sur ce numéro.'**
+  String get finaliserNumeroAide;
+
+  /// No description provided for @finaliserRecapitulatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récapitulatif'**
+  String get finaliserRecapitulatif;
+
+  /// No description provided for @finaliserBoutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'{boutique} · {nombre, plural, =1{1 article} other{{nombre} articles}}'**
+  String finaliserBoutique(String boutique, int nombre);
+
+  /// No description provided for @finaliserLivraisonBoutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get finaliserLivraisonBoutique;
+
+  /// No description provided for @finaliserCalcul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul des frais…'**
+  String get finaliserCalcul;
+
+  /// No description provided for @finaliserChoisirQuartierPourFrais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis ton quartier pour voir les frais de livraison.'**
+  String get finaliserChoisirQuartierPourFrais;
+
+  /// No description provided for @finaliserDelai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les articles sont réservés {minutes} minutes, le temps du paiement. L\'argent est gardé par DROPP jusqu\'à la livraison.'**
+  String finaliserDelai(int minutes);
+
+  /// No description provided for @finaliserPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer'**
+  String get finaliserPayer;
+
+  /// No description provided for @finaliserPayerMontant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {prix}'**
+  String finaliserPayerMontant(String prix);
+
+  /// No description provided for @validationTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validation du paiement'**
+  String get validationTitre;
+
+  /// No description provided for @validationAttenteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valide le paiement sur ton téléphone'**
+  String get validationAttenteTitre;
+
+  /// No description provided for @validationAttenteTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une demande a été envoyée au {numero}. Saisis ton code secret pour confirmer.'**
+  String validationAttenteTexte(String numero);
+
+  /// No description provided for @validationAttenteTexteSansNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une demande a été envoyée sur ton téléphone. Saisis ton code secret pour confirmer.'**
+  String get validationAttenteTexteSansNumero;
+
+  /// No description provided for @validationEchecTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement non abouti'**
+  String get validationEchecTitre;
+
+  /// No description provided for @validationEchecTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement a été refusé ou annulé. Tes articles restent réservés : réessaie ou change de numéro.'**
+  String get validationEchecTexte;
+
+  /// No description provided for @validationExpireeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de paiement dépassé'**
+  String get validationExpireeTitre;
+
+  /// No description provided for @validationExpireeTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'La commande a été annulée et les articles remis en vente. Aucun argent n\'a été prélevé.'**
+  String get validationExpireeTexte;
+
+  /// No description provided for @validationOuvrirPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la page de paiement'**
+  String get validationOuvrirPage;
+
+  /// No description provided for @validationAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas reçu la demande ? Compose {code} puis valide le paiement en attente.'**
+  String validationAide(String code);
+
+  /// No description provided for @validationCopierCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le code'**
+  String get validationCopierCode;
+
+  /// No description provided for @validationChangerNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de numéro'**
+  String get validationChangerNumero;
+
+  /// No description provided for @validationRelancer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la demande'**
+  String get validationRelancer;
+
+  /// No description provided for @validationDejaTraitee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande n\'attend plus de paiement.'**
+  String get validationDejaTraitee;
+
+  /// No description provided for @validationRetourPanier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au panier'**
+  String get validationRetourPanier;
+
+  /// No description provided for @validationVoirCommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la commande'**
+  String get validationVoirCommande;
+
+  /// No description provided for @confirmeeTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande confirmée !'**
+  String get confirmeeTitre;
+
+  /// No description provided for @confirmeeTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement reçu. Le vendeur prépare ta commande ; tu seras prévenu à chaque étape.'**
+  String get confirmeeTexte;
+
+  /// No description provided for @confirmeeBoutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =1{1 boutique} other{{nombre} boutiques}}'**
+  String confirmeeBoutiques(int nombre);
+
+  /// No description provided for @confirmeeSuivre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre ma commande'**
+  String get confirmeeSuivre;
+
+  /// No description provided for @confirmeeContinuer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer mes achats'**
+  String get confirmeeContinuer;
+
+  /// No description provided for @commandeAPayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes articles sont réservés. Paie avant la fin du délai pour confirmer la commande.'**
+  String get commandeAPayer;
+
+  /// No description provided for @commandePayerMaintenant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer maintenant'**
+  String get commandePayerMaintenant;
+
+  /// No description provided for @commandeRefusee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée par le vendeur : {motif}. Tu es remboursé.'**
+  String commandeRefusee(String motif);
+
+  /// No description provided for @commandeDontLivraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dont livraison {prix}'**
+  String commandeDontLivraison(String prix);
+
+  /// No description provided for @ventesTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes à traiter'**
+  String get ventesTitre;
+
+  /// No description provided for @ventesAConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer'**
+  String get ventesAConfirmer;
+
+  /// No description provided for @ventesToutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get ventesToutes;
+
+  /// No description provided for @ventesVideAConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à confirmer'**
+  String get ventesVideAConfirmer;
+
+  /// No description provided for @ventesVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune commande pour l\'instant'**
+  String get ventesVide;
+
+  /// No description provided for @ventesVideTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les commandes payées par tes clients apparaissent ici.'**
+  String get ventesVideTexte;
+
+  /// No description provided for @ventesClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get ventesClient;
+
+  /// No description provided for @ventesArticles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =1{1 article} other{{nombre} articles}}'**
+  String ventesArticles(int nombre);
+
+  /// No description provided for @ventesRestant.
+  ///
+  /// In fr, this message translates to:
+  /// **'{duree} pour confirmer'**
+  String ventesRestant(String duree);
+
+  /// No description provided for @ventesDelaiDepasse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de confirmation dépassé'**
+  String get ventesDelaiDepasse;
+
+  /// No description provided for @vendeurNombreAConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{nombre, plural, =1{1 commande à confirmer} other{{nombre} commandes à confirmer}}'**
+  String vendeurNombreAConfirmer(int nombre);
+
+  /// No description provided for @venteTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get venteTitre;
+
+  /// No description provided for @venteAConfirmerAvant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirme ou refuse dans les {duree}. Sans réponse, la commande est refusée et le client remboursé.'**
+  String venteAConfirmerAvant(String duree);
+
+  /// No description provided for @venteMotifRefus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée : {motif}'**
+  String venteMotifRefus(String motif);
+
+  /// No description provided for @venteCommission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commission DROPP'**
+  String get venteCommission;
+
+  /// No description provided for @venteNet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu reçois'**
+  String get venteNet;
+
+  /// No description provided for @venteSequestreTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'argent est gardé par DROPP et t\'est versé après la livraison.'**
+  String get venteSequestreTexte;
+
+  /// No description provided for @venteConfirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la commande'**
+  String get venteConfirmer;
+
+  /// No description provided for @venteRefuser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get venteRefuser;
+
+  /// No description provided for @venteConfirmee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande confirmée. Prépare les articles.'**
+  String get venteConfirmee;
+
+  /// No description provided for @venteRefusee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande refusée. Le client est remboursé.'**
+  String get venteRefusee;
+
+  /// No description provided for @venteDejaTraitee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette commande a déjà été traitée.'**
+  String get venteDejaTraitee;
+
+  /// No description provided for @venteRefuserTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser la commande ?'**
+  String get venteRefuserTitre;
+
+  /// No description provided for @venteRefuserTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client sera remboursé. Indique-lui pourquoi.'**
+  String get venteRefuserTexte;
+
+  /// No description provided for @venteMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get venteMotif;
+
+  /// No description provided for @refusMotifRupture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article en rupture'**
+  String get refusMotifRupture;
+
+  /// No description provided for @refusMotifIndisponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne suis pas disponible'**
+  String get refusMotifIndisponible;
+
+  /// No description provided for @refusMotifZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier non desservi'**
+  String get refusMotifZone;
+
+  /// No description provided for @argentTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon argent'**
+  String get argentTitre;
+
+  /// No description provided for @argentEnSequestre.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get argentEnSequestre;
+
+  /// No description provided for @argentLibere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get argentLibere;
+
+  /// No description provided for @argentExplication.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'argent d\'une vente reste gardé par DROPP jusqu\'à la livraison, puis devient disponible. Les versements sur ton compte Mobile Money arrivent bientôt.'**
+  String get argentExplication;
+
+  /// No description provided for @argentCommission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commission : {prix}'**
+  String argentCommission(String prix);
+
+  /// No description provided for @argentRembourse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursé : {prix}'**
+  String argentRembourse(String prix);
+
+  /// No description provided for @argentMouvements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Derniers mouvements'**
+  String get argentMouvements;
+
+  /// No description provided for @argentVide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de vente'**
+  String get argentVide;
+
+  /// No description provided for @argentVideTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes ventes payées apparaîtront ici.'**
+  String get argentVideTexte;
+
+  /// No description provided for @argentStatutSequestre.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de livraison'**
+  String get argentStatutSequestre;
+
+  /// No description provided for @argentStatutLibere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get argentStatutLibere;
+
+  /// No description provided for @argentStatutRembourse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursée au client'**
+  String get argentStatutRembourse;
+
+  /// No description provided for @argentLiberationPrevue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible vers le {date}'**
+  String argentLiberationPrevue(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -12,10 +12,11 @@ import '../../../../shared/theme/espacements.dart';
 import '../../../../shared/theme/icons.dart';
 import '../../../../shared/theme/rayons.dart';
 import '../../data/produits_vendeur.dart';
+import '../../data/ventes_vendeur.dart';
 import '../widgets/feuille_publier.dart';
 
 /// Accueil de l'espace vendeur : « Publier sur DROPP », produits, boutique.
-/// Commandes à traiter et Mon argent arrivent avec le paiement (semaine 2).
+/// Les commandes payées à confirmer portent une pastille.
 class PageEspaceVendeur extends ConsumerWidget {
   const PageEspaceVendeur({super.key});
 
@@ -28,6 +29,7 @@ class PageEspaceVendeur extends ConsumerWidget {
     final enVente = produits.value
         ?.where((p) => p.statut == StatutProduit.publie)
         .length;
+    final aConfirmer = ref.watch(ventesAConfirmerProvider).value ?? 0;
     final ruptures = produits.value
         ?.where((p) => p.statut == StatutProduit.publie && p.stockTotal == 0)
         .length;
@@ -36,8 +38,9 @@ class PageEspaceVendeur extends ConsumerWidget {
       FaIconData icone,
       String titre,
       String? sousTitre,
-      VoidCallback surTouche,
-    ) => Padding(
+      VoidCallback surTouche, {
+      int pastille = 0,
+    }) => Padding(
       padding: const EdgeInsets.only(bottom: Espacements.s),
       child: Material(
         color: theme.colorScheme.surface,
@@ -50,7 +53,18 @@ class PageEspaceVendeur extends ConsumerWidget {
           leading: FaIcon(icone, color: theme.colorScheme.primary),
           title: Text(titre, style: theme.textTheme.titleSmall),
           subtitle: sousTitre == null ? null : Text(sousTitre),
-          trailing: const FaIcon(IconesDropp.chevronRigth, size: 16),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (pastille > 0)
+                Badge(
+                  label: Text('$pastille'),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                ),
+              const SizedBox(width: Espacements.s),
+              const FaIcon(IconesDropp.chevronRigth, size: 16),
+            ],
+          ),
           onTap: surTouche,
         ),
       ),
@@ -62,7 +76,10 @@ class PageEspaceVendeur extends ConsumerWidget {
         actions: const [BoutonPublier()],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(mesProduitsProvider.future),
+        onRefresh: () async {
+          ref.invalidate(ventesAConfirmerProvider);
+          await ref.refresh(mesProduitsProvider.future).then((_) {});
+        },
         child: ListView(
           padding: const EdgeInsets.all(Espacements.l),
           children: [
@@ -75,6 +92,22 @@ class PageEspaceVendeur extends ConsumerWidget {
               label: Text(l10n.vendeurPublierTitre),
             ),
             const SizedBox(height: Espacements.xl),
+            tuile(
+              IconesDropp.receipt,
+              l10n.ventesTitre,
+              aConfirmer > 0 ? l10n.vendeurNombreAConfirmer(aConfirmer) : null,
+              () async {
+                await context.push<void>(Routes.ventes);
+                ref.invalidate(ventesAConfirmerProvider);
+              },
+              pastille: aConfirmer,
+            ),
+            tuile(
+              IconesDropp.wallet,
+              l10n.argentTitre,
+              null,
+              () => unawaited(context.push<void>(Routes.monArgent)),
+            ),
             tuile(
               IconesDropp.shoppingBasket,
               l10n.vendeurMesProduits,

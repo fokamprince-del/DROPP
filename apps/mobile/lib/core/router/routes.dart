@@ -54,6 +54,9 @@ abstract final class Routes {
   // Achat (connexion requise)
   static const commandes = '/commandes';
   static String commande(String id) => '$commandes/$id';
+  static const finaliserCommande = '/commandes/nouvelle';
+  static String paiementCommande(String id) => '$commandes/$id/paiement';
+  static String commandeConfirmee(String id) => '$commandes/$id/confirmee';
 
   // Messagerie (connexion et téléphone vérifié)
   static const conversations = '/conversations';
@@ -67,6 +70,9 @@ abstract final class Routes {
   static String produitVendeur(String id) => '$mesProduits/$id';
   static const nouvellePublication = '/vendeur/publications/nouvelle';
   static const nouvelleStory = '/vendeur/stories/nouvelle';
+  static const ventes = '/vendeur/commandes';
+  static String vente(String id) => '$ventes/$id';
+  static const monArgent = '/vendeur/argent';
   static const kycCni = '/devenir-vendeur/cni';
   static const kycInformations = '/devenir-vendeur/informations';
   static const kycSelfie = '/devenir-vendeur/selfie';

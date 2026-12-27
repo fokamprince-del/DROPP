@@ -18,6 +18,9 @@ import '../../features/catalogue/ui/pages/page_decouvrir.dart';
 import '../../features/catalogue/ui/pages/page_produit.dart';
 import '../../features/commandes/data/commandes.dart';
 import '../../features/commandes/ui/commandes_ui.dart';
+import '../../features/commandes/ui/page_commande_confirmee.dart';
+import '../../features/commandes/ui/page_finaliser_commande.dart';
+import '../../features/commandes/ui/page_validation_paiement.dart';
 import '../../features/demarrage/demarrage.dart';
 import '../../features/demarrage/page_bienvenue.dart';
 import '../../features/demarrage/page_demarrage.dart';
@@ -44,8 +47,10 @@ import '../../features/vendeur/ui/pages/page_kyc_information.dart';
 import '../../features/vendeur/ui/pages/page_kyc_recapitulatif.dart';
 import '../../features/vendeur/ui/pages/page_kyc_selfie.dart';
 import '../../features/vendeur/ui/pages/page_mes_produits.dart';
+import '../../features/vendeur/ui/pages/page_mon_argent.dart';
 import '../../features/vendeur/ui/pages/page_nouvelle_publication.dart';
 import '../../features/vendeur/ui/pages/page_nouvelle_story.dart';
+import '../../features/vendeur/ui/pages/page_ventes.dart';
 import '../auth/session.dart';
 import 'redirection.dart';
 import 'routes.dart';
@@ -275,12 +280,33 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.commandes,
         builder: (context, state) => const PageCommandes(),
         routes: [
+          // Avant « :id », sinon « nouvelle » serait pris pour un id.
+          GoRoute(
+            path: 'nouvelle',
+            builder: (context, state) => const PageFinaliserCommande(),
+          ),
           GoRoute(
             path: ':id',
             builder: (context, state) => PageCommande(
               id: state.pathParameters['id']!,
               initiale: state.extra as Commande?,
             ),
+            routes: [
+              GoRoute(
+                path: 'paiement',
+                builder: (context, state) => PageValidationPaiement(
+                  id: state.pathParameters['id']!,
+                  contexte: state.extra as ContextePaiement?,
+                ),
+              ),
+              GoRoute(
+                path: 'confirmee',
+                builder: (context, state) => PageCommandeConfirmee(
+                  id: state.pathParameters['id']!,
+                  initiale: state.extra as Commande?,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -343,6 +369,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               fullscreenDialog: true,
               child: PageNouvelleStory(),
             ),
+          ),
+          GoRoute(
+            path: 'commandes',
+            builder: (context, state) => const PageVentes(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    PageVente(id: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'argent',
+            builder: (context, state) => const PageMonArgent(),
           ),
         ],
       ),
