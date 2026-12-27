@@ -36,12 +36,16 @@ import '../../features/profil/ui/page_modifier_profil.dart';
 import '../../features/profil/ui/page_profil.dart';
 import '../../features/profil/ui/pages_securite.dart';
 import '../../features/stories/ui/pages/lecteur_stories.dart';
+import '../../features/vendeur/ui/pages/page_ajouter_produit.dart';
 import '../../features/vendeur/ui/pages/page_devenir_vendeur.dart';
+import '../../features/vendeur/ui/pages/page_espace_vendeur.dart';
 import '../../features/vendeur/ui/pages/page_kyc_cni.dart';
 import '../../features/vendeur/ui/pages/page_kyc_information.dart';
 import '../../features/vendeur/ui/pages/page_kyc_recapitulatif.dart';
 import '../../features/vendeur/ui/pages/page_kyc_selfie.dart';
-import '../../shared/widgets/page_provisoire.dart';
+import '../../features/vendeur/ui/pages/page_mes_produits.dart';
+import '../../features/vendeur/ui/pages/page_nouvelle_publication.dart';
+import '../../features/vendeur/ui/pages/page_nouvelle_story.dart';
 import '../auth/session.dart';
 import 'redirection.dart';
 import 'routes.dart';
@@ -311,7 +315,36 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.espaceVendeur,
-        builder: (context, state) => const PageProvisoire('Espace vendeur'),
+        builder: (context, state) => const PageEspaceVendeur(),
+        routes: [
+          GoRoute(
+            path: 'produits',
+            builder: (context, state) => const PageMesProduits(),
+            routes: [
+              // Avant « :id », sinon « nouveau » serait pris pour un id.
+              GoRoute(
+                path: 'nouveau',
+                builder: (context, state) => const PageAjouterProduit(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    PageProduitVendeur(id: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'publications/nouvelle',
+            builder: (context, state) => const PageNouvellePublication(),
+          ),
+          GoRoute(
+            path: 'stories/nouvelle',
+            pageBuilder: (context, state) => const MaterialPage<void>(
+              fullscreenDialog: true,
+              child: PageNouvelleStory(),
+            ),
+          ),
+        ],
       ),
     ],
   );

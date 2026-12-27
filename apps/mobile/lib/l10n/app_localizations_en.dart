@@ -1948,4 +1948,352 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get kycErrConsentementRequis =>
       'You must agree to the processing of your documents to submit your application.';
+
+  @override
+  String get erreurNomTropCourt => 'At least 3 characters.';
+
+  @override
+  String get erreurDescriptionTropCourte =>
+      'At least 10 characters: describe your product.';
+
+  @override
+  String get erreurMontantInvalide => 'Invalid amount.';
+
+  @override
+  String get vendeurEspaceTitre => 'Seller space';
+
+  @override
+  String get vendeurPublierTitre => 'Post on DROPP';
+
+  @override
+  String get vendeurPublierProduit => 'A product';
+
+  @override
+  String get vendeurPublierProduitTexte =>
+      'Photos, price and stock: it shows up in the Market.';
+
+  @override
+  String get vendeurPublierPublication => 'A post';
+
+  @override
+  String get vendeurPublierPublicationTexte =>
+      'Photo, video or carousel in the feed, with your products.';
+
+  @override
+  String get vendeurPublierStory => 'A story';
+
+  @override
+  String get vendeurPublierStoryTexte =>
+      'Photo or 15 s video, visible for 24 h.';
+
+  @override
+  String get vendeurMesProduits => 'My products';
+
+  @override
+  String get vendeurVoirMaBoutique => 'View my shop';
+
+  @override
+  String vendeurNombreEnVente(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products on sale',
+      one: '1 product on sale',
+      zero: 'No products on sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vendeurNombreRuptures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count out of stock',
+      one: '1 out of stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vendeurAjouterProduit => 'Add a product';
+
+  @override
+  String get vendeurMedias => 'Photos and videos';
+
+  @override
+  String get vendeurMediasAide => 'Up to 10. The first photo is the cover.';
+
+  @override
+  String get vendeurAjouterMedia => 'Add a photo or a video';
+
+  @override
+  String get vendeurRetirerMedia => 'Remove';
+
+  @override
+  String get vendeurCouverture => 'Cover';
+
+  @override
+  String vendeurVideoTropLongue(int secondes) {
+    return 'Video too long: $secondes seconds maximum.';
+  }
+
+  @override
+  String get vendeurInformations => 'Details';
+
+  @override
+  String get vendeurNomProduit => 'Product name';
+
+  @override
+  String get vendeurDescription => 'Description';
+
+  @override
+  String get vendeurDescriptionAide => 'Material, condition, size, care tips…';
+
+  @override
+  String get vendeurCategorie => 'Category';
+
+  @override
+  String get vendeurChoisirCategorie => 'Choose a category';
+
+  @override
+  String get vendeurCategoriesChargement => 'Loading categories…';
+
+  @override
+  String get vendeurPrix => 'Price';
+
+  @override
+  String get vendeurStockEtVariantes => 'Stock and variants';
+
+  @override
+  String get vendeurAvecVariantes => 'Several sizes or colours';
+
+  @override
+  String get vendeurAvecVariantesAide =>
+      'One stock (and a price if needed) per variant.';
+
+  @override
+  String get vendeurStock => 'Stock';
+
+  @override
+  String get vendeurTaille => 'Size';
+
+  @override
+  String get vendeurTailleExemple => 'M, 42…';
+
+  @override
+  String get vendeurCouleur => 'Colour';
+
+  @override
+  String get vendeurCouleurExemple => 'Red…';
+
+  @override
+  String get vendeurPrixVariante => 'Price (FCFA)';
+
+  @override
+  String get vendeurPrixDeBase => 'Base price';
+
+  @override
+  String get vendeurAjouterVariante => 'Add a variant';
+
+  @override
+  String get vendeurVarianteStandard => 'Standard';
+
+  @override
+  String vendeurVarianteNumero(int numero) {
+    return 'Variant $numero';
+  }
+
+  @override
+  String get vendeurPublierLeProduit => 'Publish the product';
+
+  @override
+  String get vendeurProduitImageRequise =>
+      'Add at least one photo: it is the cover in the Market.';
+
+  @override
+  String get vendeurEtapeProduit => 'Creating the product…';
+
+  @override
+  String vendeurEtapeVariantes(int n, int total) {
+    return 'Variants $n/$total…';
+  }
+
+  @override
+  String vendeurEtapeMedias(int n, int total) {
+    return 'Uploading media $n/$total…';
+  }
+
+  @override
+  String get vendeurReprendreEnvoi =>
+      'The product is saved: tap “Try again” to finish uploading.';
+
+  @override
+  String get vendeurProduitPublie => 'Product saved.';
+
+  @override
+  String get vendeurAucunProduit => 'No products here';
+
+  @override
+  String get vendeurAucunProduitTexte =>
+      'Add your first product so it shows up in the Market.';
+
+  @override
+  String get vendeurFiltreEnVente => 'On sale';
+
+  @override
+  String get vendeurFiltreBrouillons => 'Drafts';
+
+  @override
+  String get vendeurFiltreArchives => 'Archived';
+
+  @override
+  String get vendeurStatutPublie => 'On sale';
+
+  @override
+  String get vendeurStatutBrouillon => 'Draft';
+
+  @override
+  String get vendeurStatutEnTraitement => 'Processing';
+
+  @override
+  String get vendeurStatutRejete => 'Rejected by moderation';
+
+  @override
+  String get vendeurStatutArchive => 'Archived';
+
+  @override
+  String get vendeurRupture => 'Out of stock';
+
+  @override
+  String vendeurEnStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in stock',
+      one: '1 in stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vendeurMonProduit => 'My product';
+
+  @override
+  String get vendeurVoirCommeClient => 'View as a customer';
+
+  @override
+  String get vendeurBrouillonAide =>
+      'This product is not on sale yet: it needs a description, a price and at least one photo.';
+
+  @override
+  String get vendeurModifierStock => 'Edit stock';
+
+  @override
+  String get vendeurAjouterUn => 'Add 1';
+
+  @override
+  String get vendeurRetirerUn => 'Remove 1';
+
+  @override
+  String get vendeurRaisonAjustement => 'Manual adjustment from the app';
+
+  @override
+  String get vendeurStockMisAJour => 'Stock updated.';
+
+  @override
+  String get vendeurArchiver => 'Remove from sale';
+
+  @override
+  String get vendeurArchiverAide =>
+      'The product disappears from the Market. You can put it back on sale.';
+
+  @override
+  String get vendeurRestaurer => 'Put back on sale';
+
+  @override
+  String get vendeurRestaurerAide =>
+      'The product returns to the Market if it is complete.';
+
+  @override
+  String get vendeurProduitArchive => 'Product removed from sale.';
+
+  @override
+  String get vendeurProduitRestaure => 'Product back on sale.';
+
+  @override
+  String get vendeurSupprimerProduitTitre => 'Delete this product?';
+
+  @override
+  String get vendeurSupprimerProduitTexte =>
+      'It will be removed from your shop and your posts.';
+
+  @override
+  String get vendeurProduitSupprime => 'Product deleted.';
+
+  @override
+  String get vendeurNouvellePublication => 'New post';
+
+  @override
+  String get vendeurPublicationMediasAide =>
+      'One photo, one video or a carousel of 2 to 10 media. The first one is the cover.';
+
+  @override
+  String get vendeurPublicationMediaRequis =>
+      'Add at least one photo or video.';
+
+  @override
+  String get vendeurLegende => 'Caption';
+
+  @override
+  String get vendeurLegendeAide => 'Tell about your product, a price, a deal…';
+
+  @override
+  String get vendeurVisibilite => 'Visible to';
+
+  @override
+  String get vendeurVisibilitePublic => 'Everyone';
+
+  @override
+  String get vendeurVisibiliteAbonnes => 'My followers';
+
+  @override
+  String vendeurProduitsLies(int nombre, int max) {
+    return 'Linked products ($nombre/$max)';
+  }
+
+  @override
+  String get vendeurLierProduits => 'Choose';
+
+  @override
+  String get vendeurRetirerProduit => 'Remove this product';
+
+  @override
+  String get vendeurValider => 'Done';
+
+  @override
+  String get vendeurPublier => 'Post';
+
+  @override
+  String get vendeurPublicationEnLigne => 'Post is live.';
+
+  @override
+  String get vendeurNouvelleStory => 'New story';
+
+  @override
+  String get vendeurStoryChoisir => 'Tap to choose a photo or a video';
+
+  @override
+  String get vendeurStoryChanger => 'Change';
+
+  @override
+  String vendeurStoryAide(int secondes) {
+    return 'Visible for 24 h. Video of $secondes seconds maximum.';
+  }
+
+  @override
+  String get vendeurPublierStoryBouton => 'Post the story';
+
+  @override
+  String get vendeurStoryEnLigne => 'Story live for 24 h.';
 }

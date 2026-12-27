@@ -29,6 +29,7 @@ class ChampDropp extends StatelessWidget {
     this.aide,
     this.couleurAide,
     this.placeholder,
+    this.lignes = 1,
   });
 
   final String libelle;
@@ -50,6 +51,9 @@ class ChampDropp extends StatelessWidget {
   final Color? couleurAide;
   final String? placeholder;
 
+  /// Plus d'une ligne : champ multiligne (description, légende).
+  final int lignes;
+
   /// Erreur renvoyée par le serveur (déjà traduite) : prioritaire.
   final String? erreurServeur;
 
@@ -65,7 +69,10 @@ class ChampDropp extends StatelessWidget {
           controller: controleur,
           enabled: actif,
           obscureText: masque,
-          keyboardType: typeClavier,
+          keyboardType:
+              typeClavier ?? (lignes > 1 ? TextInputType.multiline : null),
+          minLines: lignes > 1 ? 2 : null,
+          maxLines: lignes,
           textInputAction: actionClavier,
           textCapitalization: capitalisation,
           autofillHints: indicesAutoRemplissage,

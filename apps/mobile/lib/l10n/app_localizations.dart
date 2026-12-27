@@ -3331,6 +3331,600 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tu dois accepter le traitement de tes documents pour envoyer ton dossier.'**
   String get kycErrConsentementRequis;
+
+  /// No description provided for @erreurNomTropCourt.
+  ///
+  /// In fr, this message translates to:
+  /// **'3 caractères minimum.'**
+  String get erreurNomTropCourt;
+
+  /// No description provided for @erreurDescriptionTropCourte.
+  ///
+  /// In fr, this message translates to:
+  /// **'10 caractères minimum : décris ton produit.'**
+  String get erreurDescriptionTropCourte;
+
+  /// No description provided for @erreurMontantInvalide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant invalide.'**
+  String get erreurMontantInvalide;
+
+  /// No description provided for @vendeurEspaceTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace vendeur'**
+  String get vendeurEspaceTitre;
+
+  /// No description provided for @vendeurPublierTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier sur DROPP'**
+  String get vendeurPublierTitre;
+
+  /// No description provided for @vendeurPublierProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un produit'**
+  String get vendeurPublierProduit;
+
+  /// No description provided for @vendeurPublierProduitTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos, prix et stock : il apparaît dans le Marché.'**
+  String get vendeurPublierProduitTexte;
+
+  /// No description provided for @vendeurPublierPublication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une publication'**
+  String get vendeurPublierPublication;
+
+  /// No description provided for @vendeurPublierPublicationTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo, vidéo ou carrousel dans le fil, avec tes produits.'**
+  String get vendeurPublierPublicationTexte;
+
+  /// No description provided for @vendeurPublierStory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une story'**
+  String get vendeurPublierStory;
+
+  /// No description provided for @vendeurPublierStoryTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ou vidéo de 15 s, visible 24 h.'**
+  String get vendeurPublierStoryTexte;
+
+  /// No description provided for @vendeurMesProduits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes produits'**
+  String get vendeurMesProduits;
+
+  /// No description provided for @vendeurVoirMaBoutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma boutique'**
+  String get vendeurVoirMaBoutique;
+
+  /// No description provided for @vendeurNombreEnVente.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun produit en vente} =1{1 produit en vente} other{{count} produits en vente}}'**
+  String vendeurNombreEnVente(int count);
+
+  /// No description provided for @vendeurNombreRuptures.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 en rupture} other{{count} en rupture}}'**
+  String vendeurNombreRuptures(int count);
+
+  /// No description provided for @vendeurAjouterProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un produit'**
+  String get vendeurAjouterProduit;
+
+  /// No description provided for @vendeurMedias.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos et vidéos'**
+  String get vendeurMedias;
+
+  /// No description provided for @vendeurMediasAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'10 au plus. La première photo sert de couverture.'**
+  String get vendeurMediasAide;
+
+  /// No description provided for @vendeurAjouterMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo ou une vidéo'**
+  String get vendeurAjouterMedia;
+
+  /// No description provided for @vendeurRetirerMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get vendeurRetirerMedia;
+
+  /// No description provided for @vendeurCouverture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couverture'**
+  String get vendeurCouverture;
+
+  /// No description provided for @vendeurVideoTropLongue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo trop longue : {secondes} secondes au plus.'**
+  String vendeurVideoTropLongue(int secondes);
+
+  /// No description provided for @vendeurInformations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get vendeurInformations;
+
+  /// No description provided for @vendeurNomProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du produit'**
+  String get vendeurNomProduit;
+
+  /// No description provided for @vendeurDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get vendeurDescription;
+
+  /// No description provided for @vendeurDescriptionAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matière, état, dimensions, conseils d\'entretien…'**
+  String get vendeurDescriptionAide;
+
+  /// No description provided for @vendeurCategorie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get vendeurCategorie;
+
+  /// No description provided for @vendeurChoisirCategorie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une catégorie'**
+  String get vendeurChoisirCategorie;
+
+  /// No description provided for @vendeurCategoriesChargement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement des catégories…'**
+  String get vendeurCategoriesChargement;
+
+  /// No description provided for @vendeurPrix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get vendeurPrix;
+
+  /// No description provided for @vendeurStockEtVariantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock et variantes'**
+  String get vendeurStockEtVariantes;
+
+  /// No description provided for @vendeurAvecVariantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plusieurs tailles ou couleurs'**
+  String get vendeurAvecVariantes;
+
+  /// No description provided for @vendeurAvecVariantesAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un stock (et un prix si besoin) par variante.'**
+  String get vendeurAvecVariantesAide;
+
+  /// No description provided for @vendeurStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock'**
+  String get vendeurStock;
+
+  /// No description provided for @vendeurTaille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille'**
+  String get vendeurTaille;
+
+  /// No description provided for @vendeurTailleExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'M, 42…'**
+  String get vendeurTailleExemple;
+
+  /// No description provided for @vendeurCouleur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur'**
+  String get vendeurCouleur;
+
+  /// No description provided for @vendeurCouleurExemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouge…'**
+  String get vendeurCouleurExemple;
+
+  /// No description provided for @vendeurPrixVariante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix (FCFA)'**
+  String get vendeurPrixVariante;
+
+  /// No description provided for @vendeurPrixDeBase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix de base'**
+  String get vendeurPrixDeBase;
+
+  /// No description provided for @vendeurAjouterVariante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une variante'**
+  String get vendeurAjouterVariante;
+
+  /// No description provided for @vendeurVarianteStandard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Standard'**
+  String get vendeurVarianteStandard;
+
+  /// No description provided for @vendeurVarianteNumero.
+  ///
+  /// In fr, this message translates to:
+  /// **'Variante {numero}'**
+  String vendeurVarianteNumero(int numero);
+
+  /// No description provided for @vendeurPublierLeProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier le produit'**
+  String get vendeurPublierLeProduit;
+
+  /// No description provided for @vendeurProduitImageRequise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute au moins une photo : elle sert de couverture dans le Marché.'**
+  String get vendeurProduitImageRequise;
+
+  /// No description provided for @vendeurEtapeProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Création du produit…'**
+  String get vendeurEtapeProduit;
+
+  /// No description provided for @vendeurEtapeVariantes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Variantes {n}/{total}…'**
+  String vendeurEtapeVariantes(int n, int total);
+
+  /// No description provided for @vendeurEtapeMedias.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi des médias {n}/{total}…'**
+  String vendeurEtapeMedias(int n, int total);
+
+  /// No description provided for @vendeurReprendreEnvoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le produit est enregistré : touche « Réessayer » pour terminer l\'envoi.'**
+  String get vendeurReprendreEnvoi;
+
+  /// No description provided for @vendeurProduitPublie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit enregistré.'**
+  String get vendeurProduitPublie;
+
+  /// No description provided for @vendeurAucunProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun produit ici'**
+  String get vendeurAucunProduit;
+
+  /// No description provided for @vendeurAucunProduitTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute ton premier produit pour qu\'il apparaisse dans le Marché.'**
+  String get vendeurAucunProduitTexte;
+
+  /// No description provided for @vendeurFiltreEnVente.
+  ///
+  /// In fr, this message translates to:
+  /// **'En vente'**
+  String get vendeurFiltreEnVente;
+
+  /// No description provided for @vendeurFiltreBrouillons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillons'**
+  String get vendeurFiltreBrouillons;
+
+  /// No description provided for @vendeurFiltreArchives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivés'**
+  String get vendeurFiltreArchives;
+
+  /// No description provided for @vendeurStatutPublie.
+  ///
+  /// In fr, this message translates to:
+  /// **'En vente'**
+  String get vendeurStatutPublie;
+
+  /// No description provided for @vendeurStatutBrouillon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get vendeurStatutBrouillon;
+
+  /// No description provided for @vendeurStatutEnTraitement.
+  ///
+  /// In fr, this message translates to:
+  /// **'En traitement'**
+  String get vendeurStatutEnTraitement;
+
+  /// No description provided for @vendeurStatutRejete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé par la modération'**
+  String get vendeurStatutRejete;
+
+  /// No description provided for @vendeurStatutArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivé'**
+  String get vendeurStatutArchive;
+
+  /// No description provided for @vendeurRupture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rupture de stock'**
+  String get vendeurRupture;
+
+  /// No description provided for @vendeurEnStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 en stock} other{{count} en stock}}'**
+  String vendeurEnStock(int count);
+
+  /// No description provided for @vendeurMonProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon produit'**
+  String get vendeurMonProduit;
+
+  /// No description provided for @vendeurVoirCommeClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir comme un client'**
+  String get vendeurVoirCommeClient;
+
+  /// No description provided for @vendeurBrouillonAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce produit n\'est pas encore en vente : il lui faut une description, un prix et au moins une photo.'**
+  String get vendeurBrouillonAide;
+
+  /// No description provided for @vendeurModifierStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le stock'**
+  String get vendeurModifierStock;
+
+  /// No description provided for @vendeurAjouterUn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter 1'**
+  String get vendeurAjouterUn;
+
+  /// No description provided for @vendeurRetirerUn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer 1'**
+  String get vendeurRetirerUn;
+
+  /// No description provided for @vendeurRaisonAjustement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajustement manuel depuis l\'app'**
+  String get vendeurRaisonAjustement;
+
+  /// No description provided for @vendeurStockMisAJour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock mis à jour.'**
+  String get vendeurStockMisAJour;
+
+  /// No description provided for @vendeurArchiver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la vente'**
+  String get vendeurArchiver;
+
+  /// No description provided for @vendeurArchiverAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le produit disparaît du Marché. Tu pourras le remettre en vente.'**
+  String get vendeurArchiverAide;
+
+  /// No description provided for @vendeurRestaurer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre en vente'**
+  String get vendeurRestaurer;
+
+  /// No description provided for @vendeurRestaurerAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le produit revient dans le Marché s\'il est complet.'**
+  String get vendeurRestaurerAide;
+
+  /// No description provided for @vendeurProduitArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit retiré de la vente.'**
+  String get vendeurProduitArchive;
+
+  /// No description provided for @vendeurProduitRestaure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit remis en vente.'**
+  String get vendeurProduitRestaure;
+
+  /// No description provided for @vendeurSupprimerProduitTitre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce produit ?'**
+  String get vendeurSupprimerProduitTitre;
+
+  /// No description provided for @vendeurSupprimerProduitTexte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il sera retiré de ta boutique et de tes publications.'**
+  String get vendeurSupprimerProduitTexte;
+
+  /// No description provided for @vendeurProduitSupprime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit supprimé.'**
+  String get vendeurProduitSupprime;
+
+  /// No description provided for @vendeurNouvellePublication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle publication'**
+  String get vendeurNouvellePublication;
+
+  /// No description provided for @vendeurPublicationMediasAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo, une vidéo ou un carrousel de 2 à 10 médias. Le premier sert de couverture.'**
+  String get vendeurPublicationMediasAide;
+
+  /// No description provided for @vendeurPublicationMediaRequis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute au moins une photo ou une vidéo.'**
+  String get vendeurPublicationMediaRequis;
+
+  /// No description provided for @vendeurLegende.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légende'**
+  String get vendeurLegende;
+
+  /// No description provided for @vendeurLegendeAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raconte ton produit, donne un prix, une promo…'**
+  String get vendeurLegendeAide;
+
+  /// No description provided for @vendeurVisibilite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible par'**
+  String get vendeurVisibilite;
+
+  /// No description provided for @vendeurVisibilitePublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde'**
+  String get vendeurVisibilitePublic;
+
+  /// No description provided for @vendeurVisibiliteAbonnes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes abonnés'**
+  String get vendeurVisibiliteAbonnes;
+
+  /// No description provided for @vendeurProduitsLies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produits liés ({nombre}/{max})'**
+  String vendeurProduitsLies(int nombre, int max);
+
+  /// No description provided for @vendeurLierProduits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get vendeurLierProduits;
+
+  /// No description provided for @vendeurRetirerProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce produit'**
+  String get vendeurRetirerProduit;
+
+  /// No description provided for @vendeurValider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get vendeurValider;
+
+  /// No description provided for @vendeurPublier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get vendeurPublier;
+
+  /// No description provided for @vendeurPublicationEnLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publication en ligne.'**
+  String get vendeurPublicationEnLigne;
+
+  /// No description provided for @vendeurNouvelleStory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle story'**
+  String get vendeurNouvelleStory;
+
+  /// No description provided for @vendeurStoryChoisir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche pour choisir une photo ou une vidéo'**
+  String get vendeurStoryChoisir;
+
+  /// No description provided for @vendeurStoryChanger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get vendeurStoryChanger;
+
+  /// No description provided for @vendeurStoryAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible 24 h. Vidéo de {secondes} secondes au plus.'**
+  String vendeurStoryAide(int secondes);
+
+  /// No description provided for @vendeurPublierStoryBouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier la story'**
+  String get vendeurPublierStoryBouton;
+
+  /// No description provided for @vendeurStoryEnLigne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Story en ligne pour 24 h.'**
+  String get vendeurStoryEnLigne;
 }
 
 class _AppLocalizationsDelegate

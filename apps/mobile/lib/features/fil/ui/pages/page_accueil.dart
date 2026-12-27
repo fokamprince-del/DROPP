@@ -16,6 +16,7 @@ import '../../../../shared/widgets/logo_dropp.dart';
 import '../../../notifications/ui/notifications_ui.dart';
 import '../../../stories/application/barre_stories.dart';
 import '../../../stories/ui/widgets/barre_stories.dart';
+import '../../../vendeur/ui/widgets/feuille_publier.dart';
 import '../../data/fil_repository.dart';
 import '../../data/modeles_fil.dart';
 import '../widgets/carte_publication.dart';
@@ -56,6 +57,7 @@ class PageAccueil extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
+                    const _BoutonPublierVendeur(),
                     const BoutonNotifications(),
                   ],
                 ),
@@ -88,6 +90,18 @@ class PageAccueil extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// « + Publier sur DROPP », pour les vendeurs actifs seulement.
+class _BoutonPublierVendeur extends ConsumerWidget {
+  const _BoutonPublierVendeur();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vendeur =
+        ref.watch(utilisateurConnecteProvider)?.estVendeurActif ?? false;
+    return vendeur ? const BoutonPublier() : const SizedBox.shrink();
   }
 }
 

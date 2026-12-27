@@ -62,6 +62,11 @@ abstract final class Routes {
   // Vendeur
   static const devenirVendeur = '/devenir-vendeur';
   static const espaceVendeur = '/vendeur';
+  static const mesProduits = '/vendeur/produits';
+  static const nouveauProduit = '/vendeur/produits/nouveau';
+  static String produitVendeur(String id) => '$mesProduits/$id';
+  static const nouvellePublication = '/vendeur/publications/nouvelle';
+  static const nouvelleStory = '/vendeur/stories/nouvelle';
   static const kycCni = '/devenir-vendeur/cni';
   static const kycInformations = '/devenir-vendeur/informations';
   static const kycSelfie = '/devenir-vendeur/selfie';
