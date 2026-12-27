@@ -10,7 +10,8 @@ import { writeFileSync } from 'node:fs';
 import { configurerOpenApi } from './infrastructure/http/openapi.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // rawBody : la signature des webhooks de paiement porte sur le corps brut.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   const config = app.get(ConfigService);
 
   configurerApplication(app);

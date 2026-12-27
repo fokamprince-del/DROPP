@@ -16,6 +16,8 @@ enum StatutPaiement {
 enum FournisseurPaiement {
   CAMPAY
   MONETBIL
+  SASPAY
+  SIMULATEUR
 }
 
 enum StatutSequestre {

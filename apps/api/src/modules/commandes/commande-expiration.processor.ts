@@ -54,6 +54,8 @@ export class CommandeExpirationProcessor
       case JOB_COMMANDE.BALAYAGE_EXPIRATIONS: {
         const n = await this.commandes.expirerEnRetard();
         if (n > 0) this.logger.warn(`${n} commande(s) expirée(s) par le balayage.`);
+        const r = await this.commandes.refuserConfirmationsEnRetard();
+        if (r > 0) this.logger.warn(`${r} vente(s) refusée(s) faute de confirmation.`);
         return;
       }
       default:

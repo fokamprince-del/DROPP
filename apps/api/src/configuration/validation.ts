@@ -101,6 +101,24 @@ export const validationSchema = Joi.object({
     .max(1440)
     .default(30),
 
+  // Paiement : "simulateur" en dev ; "saspay" = clés SASPAY_* obligatoires.
+  // Le simulateur est interdit en production (voir PaiementsModule).
+  PAIEMENT_DRIVER: Joi.string().valid('simulateur', 'saspay').default('simulateur'),
+  SASPAY_API_URL: Joi.string()
+    .uri({ scheme: ['https'] })
+    .default('https://api.saspay.me/api/v1'),
+  SASPAY_CLE_API: Joi.string().allow('').default('').when('PAIEMENT_DRIVER', {
+    is: 'saspay',
+    then: Joi.string().pattern(/^sk_(live|test)_/).required(),
+  }),
+  SASPAY_SECRET_WEBHOOK: Joi.string().allow('').default('').when('PAIEMENT_DRIVER', {
+    is: 'saspay',
+    then: Joi.string().min(16).required(),
+  }),
+  // Codes réseau SasPay du Cameroun (GET /networks/) : à confirmer avec SasPay.
+  SASPAY_RESEAU_MTN: Joi.string().default('mtn_cm'),
+  SASPAY_RESEAU_ORANGE: Joi.string().default('orange_cm'),
+
   // Stockage : "stub" en dev, "r2" = Cloudflare R2 (clés R2_* obligatoires).
   STOCKAGE_DRIVER: Joi.string().valid('stub', 'r2').default('stub'),
   R2_ACCOUNT_ID: Joi.string().allow('').when('STOCKAGE_DRIVER', {

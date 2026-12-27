@@ -49,6 +49,18 @@ export default () => ({
     ),
   },
 
+  paiement: {
+    // "simulateur" (dev, tests) ou "saspay" (MTN MoMo + Orange Money).
+    driver: process.env.PAIEMENT_DRIVER ?? 'simulateur',
+    saspay: {
+      urlApi: process.env.SASPAY_API_URL ?? 'https://api.saspay.me/api/v1',
+      cleApi: process.env.SASPAY_CLE_API ?? '',
+      secretWebhook: process.env.SASPAY_SECRET_WEBHOOK ?? '',
+      reseauMtn: process.env.SASPAY_RESEAU_MTN ?? 'mtn_cm',
+      reseauOrange: process.env.SASPAY_RESEAU_ORANGE ?? 'orange_cm',
+    },
+  },
+
   stockage: {
     driver: process.env.STOCKAGE_DRIVER ?? 'stub',
     r2: {
