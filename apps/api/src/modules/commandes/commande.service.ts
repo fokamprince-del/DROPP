@@ -15,13 +15,15 @@ import {
   type JobExpirationPassage,
 } from '@dropp/contrats';
 
-import { Prisma, type StatutCommande } from '@dropp/database';
+import { Prisma, type StatutCommande, type StatutLitige } from '@dropp/database';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 import { NotificateurService } from '../notifications/notificateur.service.js';
 import { BOUTIQUE_VISIBLE } from '../shops/boutique-visible.js';
 import { CommissionService } from '../parametres/commission.service.js';
 import { ParametresService } from '../parametres/parametres.service.js';
 import { FraisLivraisonService, fraisBoutique, type Bareme } from '../livraison/frais-livraison.service.js';
+import { preparerLivraison } from '../livraison/missions/etiquettes.js';
+import { MissionsService } from '../livraison/missions/missions.service.js';
 import type { PasserCommandeDto } from './dto/commande.dto.js';
 
 const ligneSelect = {
@@ -31,7 +33,12 @@ const ligneSelect = {
   quantite: true,
   prixUnitaire: true,
   varianteSnapshot: true,
+  // Étiquette QR (code à coller par le vendeur) et avancement de l'article.
+  etiquette: { select: { code: true, statut: true } },
 } as const;
+
+/** Un litige ouvert suspend la libération de l'argent de la vente. */
+const LITIGES_OUVERTS: StatutLitige[] = ['OUVERT', 'EN_ARBITRAGE'];
 
 const commandeSelect = {
   id: true,
@@ -57,6 +64,11 @@ const commandeSelect = {
       motifRefus: true,
       vendeur: { select: { boutique: { select: { nom: true } } } },
       lignes: { select: ligneSelect },
+      litiges: {
+        where: { statut: { in: LITIGES_OUVERTS } },
+        select: { id: true, statut: true, dateCreation: true },
+        take: 1,
+      },
     },
   },
 } as const;
@@ -94,6 +106,7 @@ export class CommandeService {
     private readonly config: ConfigService,
     private readonly parametres: ParametresService,
     private readonly fraisLivraison: FraisLivraisonService,
+    private readonly missions: MissionsService,
   ) {
     this.delaiPaiementMs =
       config.getOrThrow<number>('commande.delaiPaiementMinutes') * 60_000;
@@ -493,6 +506,7 @@ export class CommandeService {
       ...this.presenter(commande),
       echeancePaiement: new Date(commande.dateCreation.getTime() + this.delaiPaiementMs),
       paiement: paiement && this.presenterPaiement(paiement),
+      livraison: await this.missions.suivi(commande.id),
     };
   }
 
@@ -634,6 +648,8 @@ export class CommandeService {
       if (count === 0) {
         throw new ConflictException('Cette commande a déjà été traitée.');
       }
+      // Mission de la commande et étiquettes QR des articles de cette vente.
+      await preparerLivraison(tx, vente.commandeId, sousCommandeId);
       // La commande passe EN_COURS dès qu'il ne reste plus de vente à confirmer.
       const enAttente = await tx.sousCommande.count({
         where: { commandeId: vente.commandeId, statut: 'NOUVELLE' },
@@ -666,6 +682,42 @@ export class CommandeService {
     const refusee = await this.annulerVente(sousCommandeId, motif);
     if (!refusee) throw new ConflictException('Cette commande a déjà été traitée.');
     return this.obtenirVente(vendeurId, sousCommandeId);
+  }
+
+  /**
+   * Libère l'argent des ventes livrées dont le délai de séquestre est passé,
+   * sans litige ouvert. Le versement au vendeur suit (lots admin en V1).
+   */
+  async libererSequestresEchus(): Promise<number> {
+    const echus = await this.prisma.sequestre.findMany({
+      where: {
+        statut: 'BLOQUE',
+        dateLiberationPrevue: { lte: new Date() },
+        sousCommande: {
+          statut: 'LIVREE',
+          litiges: { none: { statut: { in: LITIGES_OUVERTS } } },
+        },
+      },
+      select: { id: true, montant: true, sousCommande: { select: { id: true, vendeurId: true } } },
+      take: LOT_BALAYAGE,
+    });
+    let liberes = 0;
+    for (const s of echus) {
+      const { count } = await this.prisma.sequestre.updateMany({
+        where: { id: s.id, statut: 'BLOQUE' },
+        data: { statut: 'LIBERE', dateLiberation: new Date() },
+      });
+      if (count === 0) continue;
+      liberes++;
+      void this.notificateur.notifier({
+        utilisateurId: s.sousCommande.vendeurId,
+        type: 'COMMANDE',
+        titre: 'Argent disponible',
+        contenu: `${Number(s.montant)} FCFA d'une vente livrée sont maintenant disponibles.`,
+        donnees: { sousCommandeId: s.sousCommande.id },
+      });
+    }
+    return liberes;
   }
 
   /** Filet du balayage : refuse les ventes non confirmées dans le délai. */
@@ -867,8 +919,9 @@ export class CommandeService {
       ...commande,
       montantTotal: Number(c.montantTotal),
       fraisLivraison: Number(c.fraisLivraison),
-      sousCommandes: c.sousCommandes.map(({ vendeur, ...sc }) => ({
+      sousCommandes: c.sousCommandes.map(({ vendeur, litiges, ...sc }) => ({
         ...sc,
+        probleme: litiges[0] ?? null,
         boutiqueNom: vendeur.boutique?.nom ?? null,
         sousTotal: Number(sc.sousTotal),
         fraisLivraison: Number(sc.fraisLivraison),

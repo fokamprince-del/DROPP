@@ -22,6 +22,7 @@ model SousCommande {
   sequestres             Sequestre[]
   remboursements         Remboursement[]
   litiges                Litige[]
+  etiquettes             EtiquetteColis[]
 
   @@index([commandeId])
   @@index([vendeurId])

@@ -8,6 +8,7 @@ import { PrismaModule } from '../../infrastructure/database/prisma.module.js';
 import { AuthentificationController } from './auth.controller.js';
 import { RoleAdminGuard } from './guards/admin.guard.js';
 import { ProfilClientGuard } from './guards/client.guard.js';
+import { ProfilLivreurGuard } from './guards/livreur.guard.js';
 import { ProfilVendeurGuard } from './guards/vendeur.guard.js';
 
 import { JetonService } from './services/jeton.service.js';
@@ -89,11 +90,13 @@ import { ChangementMotDePasseService } from './use-cases/changement-mot-de-passe
     RoleAdminGuard,
     ProfilClientGuard,
     ProfilVendeurGuard,
+    ProfilLivreurGuard,
   ],
   exports: [
     RoleAdminGuard,
     ProfilClientGuard,
     ProfilVendeurGuard,
+    ProfilLivreurGuard,
     NotificationService,
     SuppressionCompteService,
   ],

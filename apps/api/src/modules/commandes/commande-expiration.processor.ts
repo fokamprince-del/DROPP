@@ -56,6 +56,8 @@ export class CommandeExpirationProcessor
         if (n > 0) this.logger.warn(`${n} commande(s) expirée(s) par le balayage.`);
         const r = await this.commandes.refuserConfirmationsEnRetard();
         if (r > 0) this.logger.warn(`${r} vente(s) refusée(s) faute de confirmation.`);
+        const l = await this.commandes.libererSequestresEchus();
+        if (l > 0) this.logger.log(`${l} séquestre(s) libéré(s).`);
         return;
       }
       default:

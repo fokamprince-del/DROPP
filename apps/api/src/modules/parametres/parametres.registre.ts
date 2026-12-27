@@ -35,6 +35,13 @@ export const PARAMETRES = {
     max: 5_000,
     defaut: 250,
   },
+  'livraison.part_livreur': {
+    description: 'Part des frais de livraison reversée au livreur (0,75 = 75 %).',
+    type: 'taux',
+    min: 0,
+    max: 1,
+    defaut: 0.75, // roadmap V1
+  },
   'commande.delai_confirmation_heures': {
     description: 'Heures laissées au vendeur pour confirmer une commande payée, avant refus automatique et remboursement.',
     type: 'entier',

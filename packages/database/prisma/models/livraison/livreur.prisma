@@ -1,0 +1,14 @@
+/// Profil livreur. Créé par l'équipe depuis l'admin en V1 (KYC à la main).
+model Livreur {
+  id                   String                @id @db.Uuid
+  statut               StatutLivreur         @default(ACTIF)
+  numeroMobileMoney    String?               @map("numero_mobile_money")
+  operateurMobileMoney OperateurMobileMoney? @map("operateur_mobile_money")
+  dateCreation         DateTime              @default(now()) @map("date_creation") @db.Timestamptz(3)
+  utilisateur          Utilisateur           @relation(fields: [id], references: [id], onDelete: Cascade)
+  missions             Mission[]
+  scans                ScanColis[]
+
+  @@index([statut])
+  @@map("livreurs")
+}

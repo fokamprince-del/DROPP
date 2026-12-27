@@ -1,0 +1,65 @@
+/// Livraison d'une commande payée. Créée à la première vente confirmée,
+/// attribuée à un livreur par l'équipe.
+model Mission {
+  id              String           @id @default(uuid()) @db.Uuid
+  commandeId      String           @unique @map("commande_id") @db.Uuid
+  hubId           String           @map("hub_id") @db.Uuid
+  livreurId       String?          @map("livreur_id") @db.Uuid
+  statut          StatutMission    @default(A_ATTRIBUER)
+  /// Code à 4 chiffres montré au client, donné au livreur à la remise.
+  codeRemise      String           @map("code_remise") @db.Char(4)
+  tentativesCode  Int              @default(0) @map("tentatives_code")
+  /// Part du livreur, fixée à la remise (frais livrés × part livreur).
+  montantLivreur  Decimal?         @map("montant_livreur") @db.Decimal(12, 2)
+  dateCreation    DateTime         @default(now()) @map("date_creation") @db.Timestamptz(3)
+  dateAttribution DateTime?        @map("date_attribution") @db.Timestamptz(3)
+  dateLivraison   DateTime?        @map("date_livraison") @db.Timestamptz(3)
+  /// Gains versés au livreur (versements par lot depuis l'admin).
+  dateVersement   DateTime?        @map("date_versement") @db.Timestamptz(3)
+  commande        Commande         @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  hub             Hub              @relation(fields: [hubId], references: [id])
+  livreur         Livreur?         @relation(fields: [livreurId], references: [id])
+  etiquettes      EtiquetteColis[]
+
+  @@index([livreurId, statut])
+  @@index([statut])
+  @@map("missions")
+}
+
+/// Étiquette QR d'un article (une par ligne de commande), collée par le
+/// vendeur et scannée 3 fois : collecte, hub, remise.
+model EtiquetteColis {
+  id             String            @id @default(uuid()) @db.Uuid
+  missionId      String            @map("mission_id") @db.Uuid
+  sousCommandeId String            @map("sous_commande_id") @db.Uuid
+  ligneId        String            @unique @map("ligne_id") @db.Uuid
+  /// Contenu du QR, aussi saisissable à la main : « DRP-XXXXXX ».
+  code           String            @unique
+  statut         StatutEtiquette   @default(A_COLLECTER)
+  dateCollecte   DateTime?         @map("date_collecte") @db.Timestamptz(3)
+  dateHub        DateTime?         @map("date_hub") @db.Timestamptz(3)
+  dateRemise     DateTime?         @map("date_remise") @db.Timestamptz(3)
+  mission        Mission           @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  sousCommande   SousCommande      @relation(fields: [sousCommandeId], references: [id], onDelete: Cascade)
+  ligne          LigneSousCommande @relation(fields: [ligneId], references: [id], onDelete: Cascade)
+  scans          ScanColis[]
+
+  @@index([missionId])
+  @@index([sousCommandeId])
+  @@map("etiquettes_colis")
+}
+
+/// Historique des scans (preuve en cas de litige).
+model ScanColis {
+  id          String         @id @default(uuid()) @db.Uuid
+  etiquetteId String         @map("etiquette_id") @db.Uuid
+  livreurId   String         @map("livreur_id") @db.Uuid
+  etape       EtapeScan
+  date        DateTime       @default(now()) @db.Timestamptz(3)
+  etiquette   EtiquetteColis @relation(fields: [etiquetteId], references: [id], onDelete: Cascade)
+  livreur     Livreur        @relation(fields: [livreurId], references: [id])
+
+  @@index([etiquetteId])
+  @@index([livreurId, date])
+  @@map("scans_colis")
+}

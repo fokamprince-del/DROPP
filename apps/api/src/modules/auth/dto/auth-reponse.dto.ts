@@ -4,6 +4,7 @@ import {
   PlateformeAppareil,
   StatutClient,
   StatutCompte,
+  StatutLivreur,
   StatutVendeur,
 } from '@dropp/database'; // imports de valeur : ce sont des enums Prisma
 
@@ -54,6 +55,9 @@ export class ProfilMeDto {
   @ApiProperty() estVendeur!: boolean;
   @ApiProperty({ enum: StatutVendeur, enumName: 'StatutVendeur', nullable: true })
   statutVendeur!: StatutVendeur | null;
+  @ApiProperty() estLivreur!: boolean;
+  @ApiProperty({ enum: StatutLivreur, enumName: 'StatutLivreur', nullable: true })
+  statutLivreur!: StatutLivreur | null;
 }
 
 export class AppareilSessionDto {

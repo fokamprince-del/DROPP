@@ -1,0 +1,34 @@
+// Enums du domaine livraison
+
+enum StatutLivreur {
+  ACTIF
+  SUSPENDU
+}
+
+/// Une mission couvre une commande : collecte chez chaque boutique, passage
+/// au hub, remise au client contre le code à 4 chiffres.
+enum StatutMission {
+  A_ATTRIBUER
+  ATTRIBUEE
+  EN_COLLECTE
+  AU_HUB
+  EN_REMISE
+  LIVREE
+  ANNULEE
+}
+
+/// Avancement d'un article (une étiquette par ligne de commande).
+enum StatutEtiquette {
+  A_COLLECTER
+  COLLECTE
+  AU_HUB
+  A_REMETTRE
+  REMIS
+}
+
+/// Les 3 scans d'un colis.
+enum EtapeScan {
+  COLLECTE
+  HUB
+  REMISE
+}

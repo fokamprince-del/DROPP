@@ -15,6 +15,7 @@ model Commande {
   passageCommande     PassageCommande           @relation(fields: [passageCommandeId], references: [id])
   utilisateur         Utilisateur               @relation(fields: [utilisateurId], references: [id])
   sousCommandes       SousCommande[]
+  mission             Mission?
   allocationsPaiement AllocationPaiement[]
   adresseLivraison    AdresseLivraisonCommande?
 

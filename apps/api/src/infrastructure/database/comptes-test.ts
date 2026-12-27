@@ -8,7 +8,10 @@ import * as argon2 from 'argon2';
  * laissé tel quel (idempotent, aucune mise à jour).
  *  - CLIENT  : client simple ;
  *  - VENDEUR : client + vendeur validé (KYC VALIDE) + boutique ACTIVE ;
- *  - DEV     : idem vendeur, compte du développeur.
+ *  - LIVREUR : client + livreur actif ;
+ *  - DEV     : idem vendeur, plus livreur, compte du développeur.
+ * Exception : le profil livreur est ajouté à un compte existant qui ne l'a
+ * pas encore (comptes créés avant l'arrivée des livreurs).
  */
 interface CompteTest {
   libelle: string;
@@ -18,6 +21,7 @@ interface CompteTest {
   pseudo: string;
   sexe: 'MASCULIN' | 'FEMININ';
   boutique?: string;
+  livreur?: boolean;
 }
 
 const COMPTES: CompteTest[] = [
@@ -39,6 +43,15 @@ const COMPTES: CompteTest[] = [
     boutique: 'Boutique Test',
   },
   {
+    libelle: 'Livreur',
+    prefixeEnv: 'SEED_LIVREUR',
+    prenom: 'Livreur',
+    nom: 'Test',
+    pseudo: 'livreur_test',
+    sexe: 'MASCULIN',
+    livreur: true,
+  },
+  {
     libelle: 'Dev',
     prefixeEnv: 'SEED_DEV',
     prenom: 'Dev',
@@ -46,6 +59,7 @@ const COMPTES: CompteTest[] = [
     pseudo: 'dev_dropp',
     sexe: 'MASCULIN',
     boutique: 'Boutique Dev',
+    livreur: true,
   },
 ];
 
@@ -78,7 +92,17 @@ export async function creerComptesTest(
       select: { id: true },
     });
     if (existant) {
-      log(`${compte.libelle} déjà présent : ${telephone}`);
+      if (compte.livreur) {
+        const ajoute = await prisma.livreur.upsert({
+          where: { id: existant.id },
+          create: { id: existant.id },
+          update: {},
+          select: { dateCreation: true },
+        });
+        log(`${compte.libelle} déjà présent : ${telephone} (livreur depuis ${ajoute.dateCreation.toISOString()})`);
+      } else {
+        log(`${compte.libelle} déjà présent : ${telephone}`);
+      }
       continue;
     }
 
@@ -104,6 +128,7 @@ export async function creerComptesTest(
         sexe: compte.sexe,
         telephoneVerifieLe: maintenant,
         client: { create: {} },
+        ...(compte.livreur && { livreur: { create: {} } }),
         ...(compte.boutique && {
           vendeur: {
             create: {
