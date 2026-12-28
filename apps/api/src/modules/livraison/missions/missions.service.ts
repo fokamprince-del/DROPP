@@ -12,6 +12,7 @@ import type { EtapeScan, Prisma, StatutEtiquette, StatutMission } from '@dropp/d
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { NotificateurService } from '../../notifications/notificateur.service.js';
 import { ParametresService } from '../../parametres/parametres.service.js';
+import { enregistrerOperation, operationRemise } from '../../comptabilite/ecritures.js';
 import { normaliserCodeEtiquette } from './etiquettes.js';
 import type { SignalerProblemeDto } from './missions.dto.js';
 
@@ -74,6 +75,22 @@ export class MissionsService {
   ) {}
 
   // ── Livreur ───────────────────────────────────────────────────────────────
+
+  async service(livreurId: string) {
+    return this.prisma.livreur.findUniqueOrThrow({
+      where: { id: livreurId },
+      select: { enService: true },
+    });
+  }
+
+  /** En service / hors service : guide l'équipe pour attribuer les missions. */
+  async changerService(livreurId: string, enService: boolean) {
+    return this.prisma.livreur.update({
+      where: { id: livreurId },
+      data: { enService },
+      select: { enService: true },
+    });
+  }
 
   /** Missions du jour : en cours, plus celles livrées aujourd'hui. */
   async missionsDuJour(livreurId: string) {
@@ -362,10 +379,9 @@ export class MissionsService {
         data: { dateLiberationPrevue: liberation },
       });
       const frais = ventes.reduce((s, v) => s + Number(v.fraisLivraison), 0);
-      await tx.mission.update({
-        where: { id: missionId },
-        data: { montantLivreur: Math.round(frais * part) },
-      });
+      const montantLivreur = Math.round(frais * part);
+      await tx.mission.update({ where: { id: missionId }, data: { montantLivreur } });
+      await enregistrerOperation(tx, operationRemise(missionId, frais, montantLivreur));
       return tx.commande.findUniqueOrThrow({
         where: { id: mission.commandeId },
         select: { id: true, utilisateurId: true, sousCommandes: { where: { id: { in: ids } }, select: { vendeurId: true, id: true } } },

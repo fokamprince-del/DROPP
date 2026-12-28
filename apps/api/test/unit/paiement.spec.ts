@@ -10,6 +10,7 @@ import {
   SimulateurDriver,
 } from '../../src/modules/paiements/drivers/simulateur.driver.js';
 import { PaiementsService } from '../../src/modules/paiements/paiements.service.js';
+import type { VersementsService } from '../../src/modules/paiements/versements/versements.service.js';
 import type { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
 import type { CommandeService } from '../../src/modules/commandes/commande.service.js';
 
@@ -183,7 +184,8 @@ describe('PaiementsService.appliquer', () => {
       },
     } as unknown as CommandeService;
     const driver = new SimulateurDriver();
-    return { s: new PaiementsService(prisma, commandes, driver), payees };
+    const versements = {} as VersementsService;
+    return { s: new PaiementsService(prisma, commandes, driver, versements), payees };
   }
 
   it('un succès paie la commande', async () => {

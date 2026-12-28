@@ -36,6 +36,7 @@ const storySelection = {
   dateCreation: true,
   dateExpiration: true,
   boutique: { select: { id: true, nom: true } },
+  produit: { select: { id: true, nom: true, statut: true } },
   media: {
     select: {
       id: true,
@@ -220,6 +221,17 @@ export class StoriesService {
         'Fichier trop volumineux ou non pris en charge.',
       );
     }
+    if (dto.produitId) {
+      const produit = await this.prisma.produit.findFirst({
+        where: {
+          id: dto.produitId,
+          boutiqueId: boutique.id,
+          statut: { notIn: ['ARCHIVE', 'REJETE'] },
+        },
+        select: { id: true },
+      });
+      if (!produit) throw new BadRequestException('Produit introuvable dans ta boutique.');
+    }
     const typeMedia = dto.typeMime.startsWith('video/')
       ? TypeMedia.VIDEO
       : TypeMedia.IMAGE;
@@ -234,6 +246,7 @@ export class StoriesService {
       data: {
         id: storyId,
         boutique: { connect: { id: boutique.id } },
+        ...(dto.produitId && { produit: { connect: { id: dto.produitId } } }),
         visibilite: dto.visibilite,
         statut: StatutPublication.PROCESSING,
         dateExpiration,
@@ -344,10 +357,12 @@ export class StoriesService {
   }
 
   private async presenter(story: StoryAvecRelations) {
-    const { media, ...valeurs } = story;
+    const { media, produit, ...valeurs } = story;
     const url = await urlLecture(this.stockage, media.cleStockage);
     return {
       ...valeurs,
+      // Un produit retiré de la vente n'est plus proposé.
+      produit: produit?.statut === 'PUBLIE' ? { id: produit.id, nom: produit.nom } : null,
       media: {
         id: media.id,
         typeMedia: media.typeMedia,

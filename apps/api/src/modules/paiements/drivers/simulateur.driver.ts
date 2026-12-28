@@ -1,9 +1,11 @@
 import type {
   DemandePaiement,
+  DemandeTransfert,
   DriverPaiement,
   EtatFournisseur,
   NotificationFournisseur,
   PaiementInitie,
+  ResultatTransfert,
 } from './driver-paiement.contract.js';
 
 /** Délai avant que le paiement simulé aboutisse (le client « valide »). */
@@ -35,6 +37,18 @@ export class SimulateurDriver implements DriverPaiement {
     const [, debut, issue] = referenceFournisseur.split('_');
     if (this.maintenant() - Number(debut) < DELAI_SIMULATION_MS) return 'EN_ATTENTE';
     return issue === 'e' ? 'ECHOUE' : 'SUCCES';
+  }
+
+  async transferer(demande: DemandeTransfert): Promise<ResultatTransfert> {
+    const issue = demande.telephone.endsWith(SUFFIXE_ECHEC) ? 'e' : 'r';
+    return {
+      issue: 'ACCEPTE',
+      referenceFournisseur: `simt_${this.maintenant()}_${issue}_${demande.versementId}`,
+    };
+  }
+
+  async verifierTransfert(referenceFournisseur: string): Promise<EtatFournisseur> {
+    return this.verifier(referenceFournisseur);
   }
 
   lireWebhook(): NotificationFournisseur | null {

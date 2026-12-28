@@ -5,6 +5,7 @@ import {
   IsIn,
   IsInt,
   IsOptional,
+  IsUUID,
   Max,
   Min,
 } from 'class-validator';
@@ -33,6 +34,11 @@ export class CreerStoryDto {
   )
   @IsDate()
   dateExpiration?: Date;
+
+  /** Produit de la boutique mis en avant dans la story. */
+  @IsOptional()
+  @IsUUID()
+  produitId?: string;
 
   @IsEnum(VisibiliteContenu)
   visibilite: VisibiliteContenu = VisibiliteContenu.PUBLIC;

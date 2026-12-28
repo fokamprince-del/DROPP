@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsIn,
   IsOptional,
@@ -55,6 +56,11 @@ export class CreerLivreurDto {
   @Transform(({ value }) => normaliserTelephoneCm(value))
   @Matches(TELEPHONE_CM, { message: 'Numéro camerounais invalide.' })
   telephone!: string;
+}
+
+export class ServiceLivreurDto {
+  @IsBoolean()
+  enService!: boolean;
 }
 
 export class AttribuerMissionDto {

@@ -77,6 +77,7 @@ export class AdminLivraisonService {
       select: {
         id: true,
         statut: true,
+        enService: true,
         dateCreation: true,
         utilisateur: { select: { prenom: true, nom: true, telephone: true } },
         _count: { select: { missions: { where: { statut: { notIn: ['LIVREE', 'ANNULEE'] } } } } },
@@ -111,7 +112,24 @@ export class AdminLivraisonService {
             select: {
               creneauLivraison: true,
               montantTotal: true,
-              adresseLivraison: { select: { quartier: true } },
+              utilisateur: { select: { prenom: true, nom: true, telephone: true } },
+              adresseLivraison: {
+                select: { ville: true, quartier: true, lieu: true, indications: true },
+              },
+              // Arrêts de collecte : une boutique par sous-commande confirmée.
+              sousCommandes: {
+                where: { dateConfirmation: { not: null } },
+                select: {
+                  id: true,
+                  vendeur: {
+                    select: {
+                      utilisateur: { select: { telephone: true } },
+                      boutique: { select: { nom: true, ville: true, quartier: true } },
+                    },
+                  },
+                  _count: { select: { etiquettes: true } },
+                },
+              },
             },
           },
           etiquettes: { select: { code: true, statut: true } },
@@ -120,10 +138,22 @@ export class AdminLivraisonService {
       this.prisma.mission.count({ where }),
     ]);
     return {
-      donnees: missions.map((m) => ({
+      donnees: missions.map(({ commande: { sousCommandes, utilisateur, ...commande }, ...m }) => ({
         ...m,
         montantLivreur: m.montantLivreur === null ? null : Number(m.montantLivreur),
-        commande: { ...m.commande, montantTotal: Number(m.commande.montantTotal) },
+        commande: {
+          ...commande,
+          montantTotal: Number(commande.montantTotal),
+          client: utilisateur,
+        },
+        arrets: sousCommandes.map((sc) => ({
+          sousCommandeId: sc.id,
+          boutique: sc.vendeur.boutique?.nom ?? 'Boutique',
+          ville: sc.vendeur.boutique?.ville ?? null,
+          quartier: sc.vendeur.boutique?.quartier ?? null,
+          telephone: sc.vendeur.utilisateur.telephone,
+          colis: sc._count.etiquettes,
+        })),
       })),
       pagination: { total, page, limite, pages: Math.ceil(total / limite) },
     };
@@ -167,25 +197,5 @@ export class AdminLivraisonService {
       donnees: { missionId },
     });
     return { id: missionId, livreurId };
-  }
-
-  /** Versements livreurs (V1, par lot) : marque les gains comme versés. */
-  async marquerGainsVerses(adminId: string, missionIds: string[]) {
-    const [resultat] = await this.prisma.$transaction([
-      this.prisma.mission.updateMany({
-        where: { id: { in: missionIds }, statut: 'LIVREE', dateVersement: null },
-        data: { dateVersement: new Date() },
-      }),
-      this.prisma.journalAudit.create({
-        data: {
-          administrateurId: adminId,
-          action: 'VERSER_GAINS_LIVREUR',
-          resourceType: 'Mission',
-          resourceId: missionIds[0] ?? 'lot',
-          details: { missionIds },
-        },
-      }),
-    ]);
-    return { versees: resultat.count };
   }
 }

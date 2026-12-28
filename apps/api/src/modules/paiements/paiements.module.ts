@@ -8,13 +8,16 @@ import { SaspayDriver, type ConfigSaspay } from './drivers/saspay.driver.js';
 import { SimulateurDriver } from './drivers/simulateur.driver.js';
 import { PaiementsController } from './paiements.controller.js';
 import { PaiementsService } from './paiements.service.js';
+import { VersementsController } from './versements/versements.controller.js';
+import { VersementsService } from './versements/versements.service.js';
 
 /** PAIEMENT_DRIVER=saspay → SasPay (MTN + Orange), sinon simulateur (dev). */
 @Module({
   imports: [PrismaModule, CommandesModule],
-  controllers: [PaiementsController],
+  controllers: [PaiementsController, VersementsController],
   providers: [
     PaiementsService,
+    VersementsService,
     {
       provide: DRIVER_PAIEMENT,
       inject: [ConfigService],

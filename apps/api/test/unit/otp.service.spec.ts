@@ -78,7 +78,7 @@ describe('OtpService', () => {
       const cfg = { ...CONFIG, 'auth.otpTestCode': code, 'auth.otpTestDestinations': destinations };
       const redis = new RedisMemoire();
       return new OtpService(redis.commeRedis(), {
-        getOrThrow: (cle: string) => cfg[cle],
+        getOrThrow: (cle: string) => (cfg as Record<string, unknown>)[cle],
       } as ConfigService);
     };
 

@@ -39,6 +39,8 @@ export class ConnexionReponseDto {
 }
 
 export class ProfilMeDto {
+  @ApiProperty({ type: [String], description: 'Rôles d’administration (vide sinon).' })
+  roles!: string[];
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty() prenom!: string;
   @ApiProperty() nom!: string;

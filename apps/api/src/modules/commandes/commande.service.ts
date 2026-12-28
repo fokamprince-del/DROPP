@@ -20,6 +20,12 @@ import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 import { NotificateurService } from '../notifications/notificateur.service.js';
 import { BOUTIQUE_VISIBLE } from '../shops/boutique-visible.js';
 import { CommissionService } from '../parametres/commission.service.js';
+import {
+  enregistrerOperation,
+  operationAnnulationVente,
+  operationLiberation,
+  operationPaiement,
+} from '../comptabilite/ecritures.js';
 import { ParametresService } from '../parametres/parametres.service.js';
 import { FraisLivraisonService, fraisBoutique, type Bareme } from '../livraison/frais-livraison.service.js';
 import { preparerLivraison } from '../livraison/missions/etiquettes.js';
@@ -554,13 +560,31 @@ export class CommandeService {
 
       const sousCommandes = await tx.sousCommande.findMany({
         where: { commandeId: commande.id },
-        select: { id: true, vendeurId: true, montantNetVendeur: true },
+        select: {
+          id: true,
+          vendeurId: true,
+          montantNetVendeur: true,
+          montantCommission: true,
+          fraisLivraison: true,
+        },
       });
       for (const sc of sousCommandes) {
         await tx.sequestre.create({
           data: { sousCommandeId: sc.id, montant: sc.montantNetVendeur, statut: 'BLOQUE' },
         });
       }
+      await enregistrerOperation(
+        tx,
+        operationPaiement(
+          commande.id,
+          paiementId,
+          sousCommandes.map((sc) => ({
+            net: Number(sc.montantNetVendeur),
+            commission: Number(sc.montantCommission),
+            frais: Number(sc.fraisLivraison),
+          })),
+        ),
+      );
       return { ...commande, sousCommandes };
     });
 
@@ -698,16 +722,28 @@ export class CommandeService {
           litiges: { none: { statut: { in: LITIGES_OUVERTS } } },
         },
       },
-      select: { id: true, montant: true, sousCommande: { select: { id: true, vendeurId: true } } },
+      select: { id: true, montant: true, sousCommande: { select: { id: true, vendeurId: true, montantCommission: true } } },
       take: LOT_BALAYAGE,
     });
     let liberes = 0;
     for (const s of echus) {
-      const { count } = await this.prisma.sequestre.updateMany({
-        where: { id: s.id, statut: 'BLOQUE' },
-        data: { statut: 'LIBERE', dateLiberation: new Date() },
+      const libere = await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.sequestre.updateMany({
+          where: { id: s.id, statut: 'BLOQUE' },
+          data: { statut: 'LIBERE', dateLiberation: new Date() },
+        });
+        if (count === 0) return false;
+        await enregistrerOperation(
+          tx,
+          operationLiberation(
+            s.sousCommande.id,
+            Number(s.montant),
+            Number(s.sousCommande.montantCommission),
+          ),
+        );
+        return true;
       });
-      if (count === 0) continue;
+      if (!libere) continue;
       liberes++;
       void this.notificateur.notifier({
         utilisateurId: s.sousCommande.vendeurId,
@@ -754,6 +790,9 @@ export class CommandeService {
         select: {
           commandeId: true,
           montantTotal: true,
+          montantNetVendeur: true,
+          montantCommission: true,
+          fraisLivraison: true,
           commande: { select: { utilisateurId: true } },
           lignes: { select: { varianteProduitId: true, quantite: true } },
         },
@@ -772,6 +811,14 @@ export class CommandeService {
       await tx.remboursement.create({
         data: { sousCommandeId, montant: vente.montantTotal, type: 'TOTAL' },
       });
+      await enregistrerOperation(
+        tx,
+        operationAnnulationVente(sousCommandeId, {
+          net: Number(vente.montantNetVendeur),
+          commission: Number(vente.montantCommission),
+          frais: Number(vente.fraisLivraison),
+        }),
+      );
       const restantes = await tx.sousCommande.count({
         where: { commandeId: vente.commandeId, statut: { not: 'ANNULEE' } },
       });
@@ -820,6 +867,7 @@ export class CommandeService {
         dateBlocage: true,
         dateLiberation: true,
         dateLiberationPrevue: true,
+        versements: { where: { statut: 'EFFECTUE' }, select: { dateExecution: true } },
         sousCommande: {
           select: {
             id: true,
@@ -835,10 +883,15 @@ export class CommandeService {
       sequestres
         .filter((s) => s.statut === statut)
         .reduce((t, s) => t + Number(s.montant), 0);
+    const verse = sequestres
+      .filter((s) => s.versements.length > 0)
+      .reduce((t, s) => t + Number(s.montant), 0);
     return {
       devise: 'XAF',
       enSequestre: somme('BLOQUE'),
-      libere: somme('LIBERE'),
+      // Libéré et pas encore versé sur le compte Mobile Money.
+      libere: somme('LIBERE') - verse,
+      verse,
       rembourse: somme('REMBOURSE'),
       commissionTotale: sequestres
         .filter((s) => s.statut !== 'REMBOURSE')
@@ -853,6 +906,7 @@ export class CommandeService {
         commission: Number(s.sousCommande.montantCommission),
         date: s.dateBlocage,
         dateLiberation: s.dateLiberation ?? s.dateLiberationPrevue,
+        dateVersement: s.versements[0]?.dateExecution ?? null,
       })),
     };
   }

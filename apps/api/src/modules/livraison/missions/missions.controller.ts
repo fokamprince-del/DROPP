@@ -9,9 +9,9 @@ import {
   ParseIntPipe,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
-import { ArrayMaxSize, ArrayMinSize, IsUUID } from 'class-validator';
 
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Admin, Client, Livreur } from '../../auth/decorators/profils.decorator.js';
@@ -23,6 +23,7 @@ import {
   FiltreMissionsDto,
   RemiseDto,
   ScannerDto,
+  ServiceLivreurDto,
   SignalerProblemeDto,
 } from './missions.dto.js';
 import { MissionsService } from './missions.service.js';
@@ -32,6 +33,16 @@ import { MissionsService } from './missions.service.js';
 @Controller('livreur')
 export class LivreurController {
   constructor(private readonly missions: MissionsService) {}
+
+  @Get('service')
+  service(@CurrentUser() u: UtilisateurConnecte) {
+    return this.missions.service(u.id);
+  }
+
+  @Put('service')
+  changerService(@CurrentUser() u: UtilisateurConnecte, @Body() dto: ServiceLivreurDto) {
+    return this.missions.changerService(u.id, dto.enService);
+  }
 
   @Get('missions')
   missionsDuJour(@CurrentUser() u: UtilisateurConnecte) {
@@ -79,13 +90,6 @@ export class ProblemeCommandeController {
   ) {
     return this.missions.signalerProbleme(u.id, id, dto);
   }
-}
-
-class VerserGainsDto {
-  @IsUUID('all', { each: true })
-  @ArrayMinSize(1)
-  @ArrayMaxSize(200)
-  missionIds!: string[];
 }
 
 const borne = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
@@ -137,12 +141,5 @@ export class AdminLivraisonController {
     @Body() dto: AttribuerMissionDto,
   ) {
     return this.admin.attribuer(u.id, id, dto.livreurId);
-  }
-
-  @Admin('SUPER_ADMIN', 'GESTIONNAIRE_FINANCIER')
-  @Post('missions/gains-verses')
-  @HttpCode(HttpStatus.OK)
-  verser(@CurrentUser() u: UtilisateurConnecte, @Body() dto: VerserGainsDto) {
-    return this.admin.marquerGainsVerses(u.id, dto.missionIds);
   }
 }

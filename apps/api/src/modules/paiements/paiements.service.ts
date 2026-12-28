@@ -15,6 +15,8 @@ import {
   type EtatFournisseur,
 } from './drivers/driver-paiement.contract.js';
 
+import { VersementsService } from './versements/versements.service.js';
+
 /** Ne pas interroger le fournisseur plus d'une fois par intervalle. */
 const INTERVALLE_VERIFICATION_MS = 3_000;
 
@@ -34,6 +36,7 @@ export class PaiementsService {
     private readonly prisma: PrismaService,
     private readonly commandes: CommandeService,
     @Inject(DRIVER_PAIEMENT) private readonly driver: DriverPaiement,
+    private readonly versements: VersementsService,
   ) {}
 
   async initier(
@@ -166,6 +169,9 @@ export class PaiementsService {
   ): Promise<boolean> {
     const notification = this.driver.lireWebhook(corpsBrut, entetes);
     if (!notification) return false;
+    if (await this.versements.appliquer(notification.referenceFournisseur, notification.etat)) {
+      return true;
+    }
     await this.appliquer(notification.referenceFournisseur, notification.etat);
     return true;
   }

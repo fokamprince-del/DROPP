@@ -31,8 +31,30 @@ export type NotificationFournisseur = {
   etat: EtatFournisseur;
 };
 
+export type DemandeTransfert = {
+  /** Notre id de versement : clé d'idempotence, réutilisée à chaque relance. */
+  versementId: string;
+  /** XAF entiers. */
+  montant: number;
+  moyen: MoyenPaiement;
+  /** Numéro crédité, E.164 : +2376XXXXXXXX. */
+  telephone: string;
+  description: string;
+  beneficiaire: { prenom: string; nom: string };
+};
+
 /**
- * Encaissement Mobile Money (MTN, Orange). Un driver ne touche jamais à la
+ * ACCEPTE : le fournisseur a pris l'ordre. REFUSE : rien n'est parti, on peut
+ * recommencer avec un nouveau versement. INCERTAIN : l'argent est peut-être
+ * parti ; ne jamais créer un second versement sans vérifier.
+ */
+export type ResultatTransfert =
+  | { issue: 'ACCEPTE'; referenceFournisseur: string }
+  | { issue: 'REFUSE'; motif: string }
+  | { issue: 'INCERTAIN'; motif: string };
+
+/**
+ * Encaissement et versement Mobile Money (MTN, Orange). Un driver ne touche jamais à la
  * base : le service de paiement fait foi.
  */
 export interface DriverPaiement {
@@ -43,6 +65,12 @@ export interface DriverPaiement {
 
   /** État réel chez le fournisseur (vérification de secours). */
   verifier(referenceFournisseur: string): Promise<EtatFournisseur>;
+
+  /** Envoie de l'argent vers un compte Mobile Money. Ne lève pas d'erreur. */
+  transferer(demande: DemandeTransfert): Promise<ResultatTransfert>;
+
+  /** État réel d'un transfert accepté. */
+  verifierTransfert(referenceFournisseur: string): Promise<EtatFournisseur>;
 
   /**
    * Webhook : vérifie la signature sur le corps **brut** et renvoie la

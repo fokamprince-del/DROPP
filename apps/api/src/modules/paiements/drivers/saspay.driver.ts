@@ -4,16 +4,18 @@ import { Logger, ServiceUnavailableException, BadRequestException } from '@nestj
 
 import type {
   DemandePaiement,
+  DemandeTransfert,
   DriverPaiement,
   EtatFournisseur,
   NotificationFournisseur,
   PaiementInitie,
+  ResultatTransfert,
 } from './driver-paiement.contract.js';
 
 export type ConfigSaspay = {
   /** https://api.saspay.me/api/v1 (live) ou https://sandbox-api.saspay.me/api/v1. */
   urlApi: string;
-  /** sk_live_… ou sk_test_… (portée PAYIN ou BOTH). */
+  /** sk_live_… ou sk_test_… : portée BOTH (encaissements et versements). */
   cleApi: string;
   /** signing_secret du webhook (affiché une seule fois dans le tableau de bord). */
   secretWebhook: string;
@@ -26,7 +28,7 @@ export type ConfigSaspay = {
 const TOLERANCE_HORLOGE_S = 300;
 const DELAI_APPEL_MS = 15_000;
 
-type ReponseSaspay<T> = { success: boolean; data?: T; error?: unknown; code?: number };
+type ReponseSaspay<T> = { success?: boolean; data?: T; error?: unknown; code?: number | string };
 
 /**
  * SasPay : MTN MoMo et Orange Money (https://docs.saspay.me).
@@ -34,6 +36,9 @@ type ReponseSaspay<T> = { success: boolean; data?: T; error?: unknown; code?: nu
  * - initier : `POST /payments/softpay/` ; MTN pousse un USSD, Orange peut
  *   renvoyer une `checkout_url` à ouvrir par le client ;
  * - verifier : `GET /payments/{id}/verify/` ;
+ * - transferer : `POST /payouts/initialize/` ; la clé API doit avoir la portée
+ *   PAYOUT ou BOTH, et l'IP du serveur être autorisée chez SasPay ;
+ * - verifierTransfert : `GET /payouts/{id}/verify/` ;
  * - webhook : HMAC-SHA256 hex de `"{timestamp}.{corps brut}"` dans
  *   `X-Webhook-Signature`, horodatage dans `X-Webhook-Timestamp`.
  *
@@ -61,8 +66,7 @@ export class SaspayDriver implements DriverPaiement {
         amount: demande.montant.toFixed(2),
         currency: 'XAF',
         country: 'CM',
-        network:
-          demande.moyen === 'MOBILE_MONEY_ORANGE' ? this.config.reseauOrange : this.config.reseauMtn,
+        network: this.reseau(demande.moyen),
         description: demande.description,
         customer: {
           first_name: demande.client.prenom,
@@ -84,6 +88,52 @@ export class SaspayDriver implements DriverPaiement {
     const data = await this.appeler<{ status: string }>(
       'GET',
       `/payments/${encodeURIComponent(referenceFournisseur)}/verify/`,
+    );
+    return etatDepuis(data.status);
+  }
+
+  async transferer(demande: DemandeTransfert): Promise<ResultatTransfert> {
+    let reponse: Response;
+    try {
+      reponse = await this.requete('POST', '/payouts/initialize/', {
+        idempotence: demande.versementId,
+        corps: {
+          amount: demande.montant.toFixed(2),
+          currency: 'XAF',
+          country: 'CM',
+          method: this.reseau(demande.moyen),
+          recipient: { msisdn: demande.telephone.replace(/^\+237/, '') },
+          customer: {
+            first_name: demande.beneficiaire.prenom,
+            last_name: demande.beneficiaire.nom,
+            phone: demande.telephone,
+          },
+          description: demande.description,
+        },
+      });
+    } catch (erreur) {
+      this.logger.error(`SasPay injoignable (versement ${demande.versementId}) : ${String(erreur)}`);
+      return { issue: 'INCERTAIN', motif: 'SasPay n’a pas répondu.' };
+    }
+
+    const json = await lireJson<{ id?: string }>(reponse);
+    const id = json?.data?.id ?? (json as { id?: string } | null)?.id;
+    if (reponse.ok && id) return { issue: 'ACCEPTE', referenceFournisseur: id };
+
+    const detail = `${reponse.status} ${JSON.stringify(json?.error ?? json ?? null)}`.slice(0, 400);
+    this.logger.error(`SasPay versement ${demande.versementId} → ${detail}`);
+    // Refus net : l'ordre n'a pas été pris. Tout le reste est incertain, y
+    // compris 408, 409 (même clé en cours) et 429.
+    if ([400, 401, 403, 404, 422].includes(reponse.status)) {
+      return { issue: 'REFUSE', motif: `SasPay a refusé : ${detail}` };
+    }
+    return { issue: 'INCERTAIN', motif: `Réponse SasPay inattendue : ${detail}` };
+  }
+
+  async verifierTransfert(referenceFournisseur: string): Promise<EtatFournisseur> {
+    const data = await this.appeler<{ status: string }>(
+      'GET',
+      `/payouts/${encodeURIComponent(referenceFournisseur)}/verify/`,
     );
     return etatDepuis(data.status);
   }
@@ -118,7 +168,8 @@ export class SaspayDriver implements DriverPaiement {
     }
     const evenement = charge.event ?? '';
     const id = charge.data?.id;
-    // Seuls les paiements entrants nous intéressent ici.
+    // `transaction.*` couvre les paiements et les versements : la référence
+    // permet au service de retrouver lequel.
     if (!id || !evenement.startsWith('transaction.')) return null;
     const etat: EtatFournisseur | null =
       evenement === 'transaction.success'
@@ -129,6 +180,28 @@ export class SaspayDriver implements DriverPaiement {
     return etat ? { referenceFournisseur: id, etat } : null;
   }
 
+  private reseau(moyen: DemandePaiement['moyen']): string {
+    return moyen === 'MOBILE_MONEY_ORANGE' ? this.config.reseauOrange : this.config.reseauMtn;
+  }
+
+  private requete(
+    methode: 'GET' | 'POST',
+    chemin: string,
+    options: { corps?: unknown; idempotence?: string },
+  ): Promise<Response> {
+    return fetch(`${this.config.urlApi.replace(/\/$/, '')}${chemin}`, {
+      method: methode,
+      headers: {
+        Authorization: `Bearer ${this.config.cleApi}`,
+        Accept: 'application/json',
+        ...(options.corps ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.idempotence ? { 'Idempotency-Key': options.idempotence } : {}),
+      },
+      ...(options.corps ? { body: JSON.stringify(options.corps) } : {}),
+      signal: AbortSignal.timeout(DELAI_APPEL_MS),
+    });
+  }
+
   private async appeler<T>(
     methode: 'GET' | 'POST',
     chemin: string,
@@ -136,24 +209,16 @@ export class SaspayDriver implements DriverPaiement {
   ): Promise<T> {
     let reponse: Response;
     try {
-      reponse = await fetch(`${this.config.urlApi.replace(/\/$/, '')}${chemin}`, {
-        method: methode,
-        headers: {
-          Authorization: `Bearer ${this.config.cleApi}`,
-          Accept: 'application/json',
-          ...(options.corps ? { 'Content-Type': 'application/json' } : {}),
-          ...(options.idempotence ? { 'Idempotency-Key': options.idempotence } : {}),
-        },
-        ...(options.corps ? { body: JSON.stringify(options.corps) } : {}),
-        signal: AbortSignal.timeout(DELAI_APPEL_MS),
-      });
+      reponse = await this.requete(methode, chemin, options);
     } catch (erreur) {
       this.logger.error(`SasPay injoignable (${methode} ${chemin}) : ${String(erreur)}`);
       throw new ServiceUnavailableException('Le service de paiement est indisponible. Réessaie.');
     }
 
-    const json = (await reponse.json().catch(() => null)) as ReponseSaspay<T> | null;
-    if (reponse.ok && json?.success && json.data) return json.data;
+    const json = await lireJson<T>(reponse);
+    // La doc annonce une enveloppe {success, data}, mais plusieurs exemples
+    // sont « à plat » : les deux formes sont acceptées.
+    if (reponse.ok && json && json.success !== false) return json.data ?? (json as T);
 
     this.logger.error(
       `SasPay ${methode} ${chemin} → ${reponse.status} ${JSON.stringify(json?.error ?? null)}`,
@@ -165,6 +230,10 @@ export class SaspayDriver implements DriverPaiement {
       'Le paiement a été refusé. Vérifie le numéro et le moyen de paiement.',
     );
   }
+}
+
+async function lireJson<T>(reponse: Response): Promise<ReponseSaspay<T> | null> {
+  return (await reponse.json().catch(() => null)) as ReponseSaspay<T> | null;
 }
 
 function etatDepuis(statut: string | undefined): EtatFournisseur {
