@@ -14,6 +14,7 @@ import '../../../shared/theme/espacements.dart';
 import '../../../shared/theme/icons.dart';
 import '../../../shared/theme/rayons.dart';
 import '../../../shared/widgets/etat_vide.dart';
+import '../../../shared/widgets/messages_erreurs.dart';
 import '../../../shared/widgets/vue_erreur.dart';
 import '../../../utils/format.dart';
 import '../../commandes/ui/libelles_livraison.dart';
@@ -43,7 +44,9 @@ class PageEspaceLivreur extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          ref.invalidate(gainsLivreurProvider);
+          ref
+            ..invalidate(gainsLivreurProvider)
+            ..invalidate(enServiceProvider);
           await ref.refresh(missionsDuJourProvider.future).then((_) {});
         },
         child: missions.when(
@@ -63,6 +66,8 @@ class PageEspaceLivreur extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(Espacements.l),
               children: [
+                const _InterrupteurService(),
+                const SizedBox(height: Espacements.s),
                 if (gains != null)
                   _Bandeau(
                     texte: l10n.livreurGainsDuJour(
@@ -92,6 +97,52 @@ class PageEspaceLivreur extends ConsumerWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// En service / hors service : dit à l'équipe qui peut recevoir une mission.
+class _InterrupteurService extends ConsumerStatefulWidget {
+  const _InterrupteurService();
+
+  @override
+  ConsumerState<_InterrupteurService> createState() =>
+      _InterrupteurServiceState();
+}
+
+class _InterrupteurServiceState extends ConsumerState<_InterrupteurService> {
+  bool _envoi = false;
+
+  Future<void> _changer(bool valeur) async {
+    final l10n = context.l10n;
+    final messager = ScaffoldMessenger.of(context);
+    setState(() => _envoi = true);
+    try {
+      await ref
+          .read(livreurRepositoryProvider)
+          .changerService(enService: valeur);
+      if (!mounted) return;
+      ref.invalidate(enServiceProvider);
+      await ref.read(enServiceProvider.future);
+    } on ApiException catch (e) {
+      messager.showSnackBar(SnackBar(content: Text(messageErreurApi(l10n, e))));
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final enService = ref.watch(enServiceProvider).value;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      value: enService ?? false,
+      onChanged: enService == null || _envoi ? null : _changer,
+      title: Text(
+        enService ?? false ? l10n.livreurEnService : l10n.livreurHorsService,
+      ),
+      subtitle: Text(l10n.livreurServiceAide),
     );
   }
 }

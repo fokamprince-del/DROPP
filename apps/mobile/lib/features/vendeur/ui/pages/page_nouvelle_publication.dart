@@ -11,11 +11,11 @@ import '../../../../shared/theme/espacements.dart';
 import '../../../../shared/theme/icons.dart';
 import '../../../../shared/widgets/bandeau_message.dart';
 import '../../../../shared/widgets/bouton_action.dart';
-import '../../../../shared/widgets/image_reseau.dart';
 import '../../../../shared/widgets/message_temporaire.dart';
 import '../../../../shared/widgets/messages_erreurs.dart';
 import '../../data/contenus_vendeur.dart';
 import '../../data/produits_vendeur.dart';
+import '../widgets/feuille_produits.dart';
 import '../widgets/medias_a_envoyer.dart';
 
 /// Longueur maximale d'une légende (limite de l'API).
@@ -64,7 +64,7 @@ class _PageNouvellePublicationState
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => _FeuilleProduits(selection: _produitIds),
+      builder: (context) => FeuilleProduits(selection: _produitIds),
     );
     if (choix != null && mounted) {
       setState(
@@ -249,7 +249,7 @@ class _PageNouvellePublicationState
             for (final p in lies)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: _Vignette(url: p.vignetteUrl),
+                leading: VignetteProduit(url: p.vignetteUrl),
                 title: Text(
                   p.nom,
                   maxLines: 1,
@@ -309,124 +309,6 @@ class _ChoixVisibilite extends StatelessWidget {
       ],
       selected: {valeur},
       onSelectionChanged: actif ? (s) => surChoix(s.first) : null,
-    );
-  }
-}
-
-/// Choix des produits liés (5 au plus, archivés et rejetés exclus).
-class _FeuilleProduits extends ConsumerStatefulWidget {
-  const _FeuilleProduits({required this.selection});
-
-  final List<String> selection;
-
-  @override
-  ConsumerState<_FeuilleProduits> createState() => _FeuilleProduitsState();
-}
-
-class _FeuilleProduitsState extends ConsumerState<_FeuilleProduits> {
-  late final _choix = List.of(widget.selection);
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final etat = ref.watch(mesProduitsProvider);
-    final plein =
-        _choix.length >= PublicationsVendeurRepository.maxProduitsLies;
-
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.7,
-      builder: (context, defilement) => Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacements.l),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.vendeurProduitsLies(
-                      _choix.length,
-                      PublicationsVendeurRepository.maxProduitsLies,
-                    ),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, _choix),
-                  child: Text(l10n.vendeurValider),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: switch (etat) {
-              AsyncData(:final value) => () {
-                final liables = value.where((p) => p.liable).toList();
-                if (liables.isEmpty) {
-                  return Center(child: Text(l10n.vendeurAucunProduit));
-                }
-                return ListView.builder(
-                  controller: defilement,
-                  itemCount: liables.length,
-                  itemBuilder: (context, i) {
-                    final p = liables[i];
-                    final coche = _choix.contains(p.id);
-                    return CheckboxListTile(
-                      value: coche,
-                      onChanged: !coche && plein
-                          ? null
-                          : (v) => setState(
-                              () => v == true
-                                  ? _choix.add(p.id)
-                                  : _choix.remove(p.id),
-                            ),
-                      secondary: _Vignette(url: p.vignetteUrl),
-                      title: Text(
-                        p.nom,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    );
-                  },
-                );
-              }(),
-              AsyncError() => Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(mesProduitsProvider),
-                  child: Text(l10n.reessayer),
-                ),
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Vignette extends StatelessWidget {
-  const _Vignette({required this.url});
-
-  final String? url;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = this.url;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox.square(
-        dimension: 44,
-        child: url == null
-            ? ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: const Center(
-                  child: FaIcon(IconesDropp.imagesGalery, size: 16),
-                ),
-              )
-            : ImageReseau(url: url),
-      ),
     );
   }
 }

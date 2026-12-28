@@ -54,4 +54,23 @@ void main() {
     expect(a.enSequestre, 9200);
     expect(a.mouvements.single.dateLiberation, isNotNull);
   });
+
+  test('argent : le versé est lu, et absent sur une ancienne API', () {
+    final argent = ArgentVendeur.fromJson({
+      'libere': 0,
+      'verse': 9200,
+      'mouvements': [
+        {
+          'commandeId': 'c1',
+          'statut': 'LIBERE',
+          'montantNet': 9200,
+          'date': '2027-01-12T10:00:00Z',
+          'dateVersement': '2027-01-14T10:00:00Z',
+        },
+      ],
+    });
+    expect(argent.verse, 9200);
+    expect(argent.mouvements.single.dateVersement, isNotNull);
+    expect(ArgentVendeur.fromJson(const {}).verse, 0);
+  });
 }

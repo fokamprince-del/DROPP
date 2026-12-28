@@ -2639,7 +2639,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get argentExplication =>
-      'L\'argent d\'une vente reste gardé par DROPP jusqu\'à la livraison, puis devient disponible. Les versements sur ton compte Mobile Money arrivent bientôt.';
+      'L\'argent d\'une vente reste gardé par DROPP jusqu\'à la livraison, puis devient disponible. L\'équipe DROPP te le verse ensuite sur ton compte Mobile Money.';
 
   @override
   String argentCommission(String prix) {
@@ -2988,4 +2988,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get venteEtiquettesTexte =>
       'Colle chaque étiquette sur l\'article correspondant (imprimée, ou code recopié lisiblement). Le livreur la scanne à la collecte.';
+
+  @override
+  String get vendeurStoryLierProduit => 'Lier un produit (facultatif)';
+
+  @override
+  String get storyVoirProduit => 'Voir le produit';
+
+  @override
+  String get livreurEnService => 'En service';
+
+  @override
+  String get livreurHorsService => 'Hors service';
+
+  @override
+  String get livreurServiceAide =>
+      'Active-le quand tu es prêt à recevoir des missions.';
+
+  @override
+  String argentVerse(String prix) {
+    return 'Versé : $prix';
+  }
+
+  @override
+  String get argentStatutVerse => 'Versé sur ton Mobile Money';
 }

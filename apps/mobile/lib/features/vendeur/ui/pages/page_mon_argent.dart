@@ -18,7 +18,7 @@ String _jour(BuildContext context, DateTime d) =>
     DateFormat.yMMMd(context.l10n.localeName).format(d.toLocal());
 
 /// « Mon argent » (lecture seule) : argent en séquestre, libéré, remboursé,
-/// et les derniers mouvements. Les versements arrivent plus tard.
+/// versé, et les derniers mouvements.
 class PageMonArgent extends ConsumerWidget {
   const PageMonArgent({super.key});
 
@@ -93,10 +93,11 @@ class PageMonArgent extends ConsumerWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              if (a.commissionTotale > 0 || a.rembourse > 0) ...[
+              if (a.commissionTotale > 0 || a.rembourse > 0 || a.verse > 0) ...[
                 const SizedBox(height: Espacements.s),
                 Text(
                   [
+                    if (a.verse > 0) l10n.argentVerse(formaterPrix(a.verse)),
                     l10n.argentCommission(formaterPrix(a.commissionTotale)),
                     if (a.rembourse > 0)
                       l10n.argentRembourse(formaterPrix(a.rembourse)),
@@ -130,7 +131,10 @@ class PageMonArgent extends ConsumerWidget {
                       },
                     ),
                     title: Text(switch (m.statut) {
-                      'LIBERE' => l10n.argentStatutLibere,
+                      'LIBERE' =>
+                        m.dateVersement == null
+                            ? l10n.argentStatutLibere
+                            : l10n.argentStatutVerse,
                       'REMBOURSE' => l10n.argentStatutRembourse,
                       _ => l10n.argentStatutSequestre,
                     }),
@@ -139,7 +143,7 @@ class PageMonArgent extends ConsumerWidget {
                           ? l10n.argentLiberationPrevue(
                               _jour(context, m.dateLiberation!),
                             )
-                          : _jour(context, m.date),
+                          : _jour(context, m.dateVersement ?? m.date),
                     ),
                     trailing: Text(
                       formaterPrix(m.montantNet),

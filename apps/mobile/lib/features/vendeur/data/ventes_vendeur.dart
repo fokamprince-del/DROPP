@@ -83,6 +83,7 @@ class MouvementArgent {
     required this.commission,
     required this.date,
     this.dateLiberation,
+    this.dateVersement,
   });
 
   final String commandeId;
@@ -94,6 +95,9 @@ class MouvementArgent {
   final DateTime date;
   final DateTime? dateLiberation;
 
+  /// Argent envoyé sur le compte Mobile Money.
+  final DateTime? dateVersement;
+
   factory MouvementArgent.fromJson(Map<String, dynamic> json) =>
       MouvementArgent(
         commandeId: json['commandeId'] as String,
@@ -104,6 +108,9 @@ class MouvementArgent {
         dateLiberation: json['dateLiberation'] == null
             ? null
             : dateDepuis(json['dateLiberation']),
+        dateVersement: json['dateVersement'] == null
+            ? null
+            : dateDepuis(json['dateVersement']),
       );
 }
 
@@ -114,11 +121,13 @@ class ArgentVendeur {
     required this.rembourse,
     required this.commissionTotale,
     required this.mouvements,
+    this.verse = 0,
   });
 
   final num enSequestre;
   final num libere;
   final num rembourse;
+  final num verse;
   final num commissionTotale;
   final List<MouvementArgent> mouvements;
 
@@ -126,6 +135,7 @@ class ArgentVendeur {
     enSequestre: lireMontant(json['enSequestre'] ?? 0),
     libere: lireMontant(json['libere'] ?? 0),
     rembourse: lireMontant(json['rembourse'] ?? 0),
+    verse: lireMontant(json['verse'] ?? 0),
     commissionTotale: lireMontant(json['commissionTotale'] ?? 0),
     mouvements: (json['mouvements'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>()

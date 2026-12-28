@@ -116,6 +116,7 @@ class StoriesVendeurRepository {
   Future<void> publier(
     FichierLocal fichier, {
     required Visibilite visibilite,
+    String? produitId,
     Duration? duree,
     void Function(double progression)? surProgression,
     CancelToken? annulation,
@@ -126,6 +127,7 @@ class StoriesVendeurRepository {
         'typeMime': fichier.typeMime,
         'taille': fichier.taille,
         'visibilite': _visibiliteApi(visibilite),
+        'produitId': ?produitId,
       },
     );
     final storyId = (creation['story'] as Map<String, dynamic>)['id'] as String;

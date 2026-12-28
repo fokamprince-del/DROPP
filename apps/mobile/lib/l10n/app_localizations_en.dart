@@ -2614,7 +2614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get argentExplication =>
-      'Money from a sale is held by DROPP until delivery, then becomes available. Payouts to your Mobile Money account are coming soon.';
+      'Money from a sale is held by DROPP until delivery, then becomes available. The DROPP team then pays it to your Mobile Money account.';
 
   @override
   String argentCommission(String prix) {
@@ -2960,4 +2960,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get venteEtiquettesTexte =>
       'Attach each label to its item (printed, or the code written clearly). The rider scans it at pickup.';
+
+  @override
+  String get vendeurStoryLierProduit => 'Link a product (optional)';
+
+  @override
+  String get storyVoirProduit => 'View product';
+
+  @override
+  String get livreurEnService => 'On duty';
+
+  @override
+  String get livreurHorsService => 'Off duty';
+
+  @override
+  String get livreurServiceAide =>
+      'Turn this on when you are ready to receive deliveries.';
+
+  @override
+  String argentVerse(String prix) {
+    return 'Paid out: $prix';
+  }
+
+  @override
+  String get argentStatutVerse => 'Paid to your Mobile Money';
 }

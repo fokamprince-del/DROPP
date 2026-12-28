@@ -43,18 +43,20 @@ ApiException _erreur({String? code, List<String> details = const []}) =>
     );
 
 void main() {
-  test('chaque code a un message, en français et en anglais, sans code brut',
-      () {
-    for (final code in _codesServeur) {
-      for (final message in [
-        messageErreurKyc(AppLocalizationsFr(), _erreur(code: code)),
-        messageErreurKyc(AppLocalizationsEn(), _erreur(code: code)),
-      ]) {
-        expect(message, isNotEmpty, reason: code);
-        expect(message, isNot(contains(code)), reason: code);
+  test(
+    'chaque code a un message, en français et en anglais, sans code brut',
+    () {
+      for (final code in _codesServeur) {
+        for (final message in [
+          messageErreurKyc(AppLocalizationsFr(), _erreur(code: code)),
+          messageErreurKyc(AppLocalizationsEn(), _erreur(code: code)),
+        ]) {
+          expect(message, isNotEmpty, reason: code);
+          expect(message, isNot(contains(code)), reason: code);
+        }
       }
-    }
-  });
+    },
+  );
 
   test('sans code connu laisse la main au message général', () {
     expect(

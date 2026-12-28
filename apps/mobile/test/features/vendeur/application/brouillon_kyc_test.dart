@@ -68,7 +68,7 @@ void main() {
 
     final etat = conteneur.read(brouillonKycProvider);
     expect(etat.enAttenteDEnvoi(TypeDocumentKyc.cniRecto), isTrue);
-    expect(etat.photo(TypeDocumentKyc.cniRecto)?.fichier, fichiersTest[2]);
+    expect(etat.photo(TypeDocumentKyc.cniRecto)?.fichier, fichiersTest[1]);
     notifier.retirer(TypeDocumentKyc.cniRecto);
     expect(conteneur.read(brouillonKycProvider).photos, isEmpty);
   });

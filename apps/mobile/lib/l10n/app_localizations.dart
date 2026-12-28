@@ -4433,7 +4433,7 @@ abstract class AppLocalizations {
   /// No description provided for @argentExplication.
   ///
   /// In fr, this message translates to:
-  /// **'L\'argent d\'une vente reste gardé par DROPP jusqu\'à la livraison, puis devient disponible. Les versements sur ton compte Mobile Money arrivent bientôt.'**
+  /// **'L\'argent d\'une vente reste gardé par DROPP jusqu\'à la livraison, puis devient disponible. L\'équipe DROPP te le verse ensuite sur ton compte Mobile Money.'**
   String get argentExplication;
 
   /// No description provided for @argentCommission.
@@ -4981,6 +4981,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Colle chaque étiquette sur l\'article correspondant (imprimée, ou code recopié lisiblement). Le livreur la scanne à la collecte.'**
   String get venteEtiquettesTexte;
+
+  /// No description provided for @vendeurStoryLierProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lier un produit (facultatif)'**
+  String get vendeurStoryLierProduit;
+
+  /// No description provided for @storyVoirProduit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le produit'**
+  String get storyVoirProduit;
+
+  /// No description provided for @livreurEnService.
+  ///
+  /// In fr, this message translates to:
+  /// **'En service'**
+  String get livreurEnService;
+
+  /// No description provided for @livreurHorsService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors service'**
+  String get livreurHorsService;
+
+  /// No description provided for @livreurServiceAide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Active-le quand tu es prêt à recevoir des missions.'**
+  String get livreurServiceAide;
+
+  /// No description provided for @argentVerse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé : {prix}'**
+  String argentVerse(String prix);
+
+  /// No description provided for @argentStatutVerse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé sur ton Mobile Money'**
+  String get argentStatutVerse;
 }
 
 class _AppLocalizationsDelegate

@@ -1142,7 +1142,7 @@
   "argentTitre": "Mon argent",
   "argentEnSequestre": "En attente",
   "argentLibere": "Disponible",
-  "argentExplication": "L'argent d'une vente reste gardé par DROPP jusqu'à la livraison, puis devient disponible. Les versements sur ton compte Mobile Money arrivent bientôt.",
+  "argentExplication": "L'argent d'une vente reste gardé par DROPP jusqu'à la livraison, puis devient disponible. L'équipe DROPP te le verse ensuite sur ton compte Mobile Money.",
   "argentCommission": "Commission : {prix}",
   "@argentCommission": { "placeholders": { "prix": { "type": "String" } } },
   "argentRembourse": "Remboursé : {prix}",
@@ -1245,5 +1245,13 @@
   "problemeEnCours": "Problème signalé : le support DROPP te contacte.",
   "problemeImpossible": "Signalement impossible : déjà en cours, ou délai dépassé. Contacte le support.",
   "venteEtiquettesTitre": "Étiquettes à coller",
-  "venteEtiquettesTexte": "Colle chaque étiquette sur l'article correspondant (imprimée, ou code recopié lisiblement). Le livreur la scanne à la collecte."
+  "venteEtiquettesTexte": "Colle chaque étiquette sur l'article correspondant (imprimée, ou code recopié lisiblement). Le livreur la scanne à la collecte.",
+  "vendeurStoryLierProduit": "Lier un produit (facultatif)",
+  "storyVoirProduit": "Voir le produit",
+  "livreurEnService": "En service",
+  "livreurHorsService": "Hors service",
+  "livreurServiceAide": "Active-le quand tu es prêt à recevoir des missions.",
+  "argentVerse": "Versé : {prix}",
+  "@argentVerse": { "placeholders": { "prix": { "type": "String" } } },
+  "argentStatutVerse": "Versé sur ton Mobile Money"
 }

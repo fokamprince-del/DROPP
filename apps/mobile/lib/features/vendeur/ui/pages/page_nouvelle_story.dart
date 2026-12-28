@@ -19,6 +19,8 @@ import '../../../../shared/widgets/message_temporaire.dart';
 import '../../../../shared/widgets/messages_erreurs.dart';
 import '../../../stories/application/barre_stories.dart';
 import '../../data/contenus_vendeur.dart';
+import '../../data/produits_vendeur.dart';
+import '../widgets/feuille_produits.dart';
 import '../widgets/medias_a_envoyer.dart';
 
 /// « Créer une story » : une photo ou une vidéo de 15 s au plus, visible
@@ -34,6 +36,7 @@ class _PageNouvelleStoryState extends ConsumerState<PageNouvelleStory> {
   MediaAEnvoyer? _media;
   VideoPlayerController? _video;
   Visibilite _visibilite = Visibilite.public;
+  String? _produitId;
   bool _envoi = false;
   String? _erreur;
 
@@ -82,6 +85,19 @@ class _PageNouvelleStoryState extends ConsumerState<PageNouvelleStory> {
     await ancienne?.dispose();
   }
 
+  Future<void> _choisirProduit() async {
+    final choix = await showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) =>
+          FeuilleProduits(selection: [?_produitId], maximum: 1),
+    );
+    if (choix != null && mounted) {
+      setState(() => _produitId = choix.firstOrNull);
+    }
+  }
+
   Future<void> _publier() async {
     final media = _media;
     if (media == null || _envoi) return;
@@ -96,6 +112,7 @@ class _PageNouvelleStoryState extends ConsumerState<PageNouvelleStory> {
           .publier(
             media.fichier,
             visibilite: _visibilite,
+            produitId: _produitId,
             duree: media.duree,
             surProgression: (p) {
               if (mounted) setState(() => media.progression = p);
@@ -123,6 +140,12 @@ class _PageNouvelleStoryState extends ConsumerState<PageNouvelleStory> {
     final theme = Theme.of(context);
     final media = _media;
     final erreur = _erreur;
+    final produitId = _produitId;
+    final produit = produitId == null
+        ? null
+        : (ref.watch(mesProduitsProvider).value ?? const <ProduitVendeur>[])
+              .where((p) => p.id == produitId)
+              .firstOrNull;
 
     return PopScope(
       canPop: !_envoi,
@@ -215,6 +238,27 @@ class _PageNouvelleStoryState extends ConsumerState<PageNouvelleStory> {
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
+            ),
+            const SizedBox(height: Espacements.l),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              enabled: !_envoi,
+              onTap: _choisirProduit,
+              leading: produit == null
+                  ? const FaIcon(IconesDropp.add, size: 16)
+                  : VignetteProduit(url: produit.vignetteUrl),
+              title: Text(
+                produit?.nom ?? l10n.vendeurStoryLierProduit,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: produit == null || _envoi
+                  ? null
+                  : IconButton(
+                      tooltip: l10n.vendeurRetirerProduit,
+                      onPressed: () => setState(() => _produitId = null),
+                      icon: const FaIcon(IconesDropp.close, size: 14),
+                    ),
             ),
             const SizedBox(height: Espacements.xl),
             BoutonAction(

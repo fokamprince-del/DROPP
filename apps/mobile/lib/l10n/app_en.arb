@@ -1120,7 +1120,7 @@
   "argentTitre": "My money",
   "argentEnSequestre": "Pending",
   "argentLibere": "Available",
-  "argentExplication": "Money from a sale is held by DROPP until delivery, then becomes available. Payouts to your Mobile Money account are coming soon.",
+  "argentExplication": "Money from a sale is held by DROPP until delivery, then becomes available. The DROPP team then pays it to your Mobile Money account.",
   "argentCommission": "Commission: {prix}",
   "argentRembourse": "Refunded: {prix}",
   "argentMouvements": "Recent activity",
@@ -1211,5 +1211,12 @@
   "problemeEnCours": "Problem reported: DROPP support will contact you.",
   "problemeImpossible": "Can't report: already in progress or too late. Contact support.",
   "venteEtiquettesTitre": "Labels to attach",
-  "venteEtiquettesTexte": "Attach each label to its item (printed, or the code written clearly). The rider scans it at pickup."
+  "venteEtiquettesTexte": "Attach each label to its item (printed, or the code written clearly). The rider scans it at pickup.",
+  "vendeurStoryLierProduit": "Link a product (optional)",
+  "storyVoirProduit": "View product",
+  "livreurEnService": "On duty",
+  "livreurHorsService": "Off duty",
+  "livreurServiceAide": "Turn this on when you are ready to receive deliveries.",
+  "argentVerse": "Paid out: {prix}",
+  "argentStatutVerse": "Paid to your Mobile Money"
 }

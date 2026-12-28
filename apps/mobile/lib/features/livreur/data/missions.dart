@@ -306,6 +306,19 @@ class LivreurRepository {
     ),
   );
 
+  Future<bool> enService() async =>
+      _service(await _api.get<Map<String, dynamic>>('/livreur/service'));
+
+  Future<bool> changerService({required bool enService}) async => _service(
+    await _api.put<Map<String, dynamic>>(
+      '/livreur/service',
+      data: {'enService': enService},
+    ),
+  );
+
+  bool _service(Map<String, dynamic> json) =>
+      json['enService'] as bool? ?? false;
+
   Future<GainsLivreur> gains() async => GainsLivreur.fromJson(
     await _api.get<Map<String, dynamic>>('/livreur/gains'),
   );
@@ -313,6 +326,10 @@ class LivreurRepository {
 
 final missionsDuJourProvider = FutureProvider.autoDispose<List<MissionResume>>(
   (ref) => ref.watch(livreurRepositoryProvider).missions(),
+);
+
+final enServiceProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(livreurRepositoryProvider).enService(),
 );
 
 final missionProvider = FutureProvider.autoDispose.family<Mission, String>(

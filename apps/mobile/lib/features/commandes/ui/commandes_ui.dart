@@ -190,9 +190,56 @@ class PageCommande extends ConsumerStatefulWidget {
   ConsumerState<PageCommande> createState() => _PageCommandeState();
 }
 
-class _PageCommandeState extends ConsumerState<PageCommande> {
+class _PageCommandeState extends ConsumerState<PageCommande>
+    with WidgetsBindingObserver {
+  static const _intervalleSuivi = Duration(seconds: 20);
+  static const _statutsSuivis = {
+    StatutCommande.nouvelle,
+    StatutCommande.enCours,
+    StatutCommande.expediee,
+  };
+
+  Timer? _suivi;
   Commande? _apresAnnulation;
   bool _annulation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _demarrerSuivi();
+  }
+
+  @override
+  void dispose() {
+    _suivi?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Pas de requêtes quand l'app est en arrière-plan (données mobiles).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _actualiser();
+      _demarrerSuivi();
+    } else {
+      _suivi?.cancel();
+    }
+  }
+
+  void _demarrerSuivi() {
+    _suivi?.cancel();
+    _suivi = Timer.periodic(_intervalleSuivi, (_) => _actualiser());
+  }
+
+  /// Relit une commande en cours : chaque scan du livreur apparaît tout seul.
+  void _actualiser() {
+    final statut = ref.read(commandeProvider(widget.id)).value?.statut;
+    if (_statutsSuivis.contains(statut)) {
+      ref.invalidate(commandeProvider(widget.id));
+    }
+  }
 
   Future<void> _annuler() async {
     final l10n = context.l10n;
