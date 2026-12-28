@@ -31,6 +31,21 @@ enum TypeRemboursement {
   PARTIEL
 }
 
+enum TypeVersement {
+  VENDEUR
+  LIVREUR
+  REMBOURSEMENT
+}
+
+/// EN_ATTENTE : créé, issue inconnue chez l'agrégateur (à relancer avec la
+/// même clé d'idempotence). ENVOYE : accepté, en cours chez l'opérateur.
+enum StatutVersement {
+  EN_ATTENTE
+  ENVOYE
+  EFFECTUE
+  ECHOUE
+}
+
 enum StatutRemboursement {
   EN_ATTENTE
   EFFECTUE

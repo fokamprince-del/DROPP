@@ -9,6 +9,7 @@ model Sequestre {
   dateLiberationPrevue DateTime?       @map("date_liberation_prevue") @db.Timestamptz(3)
   dateLiberation       DateTime?       @map("date_liberation") @db.Timestamptz(3)
   sousCommande         SousCommande    @relation(fields: [sousCommandeId], references: [id])
+  versements           Versement[]
 
   @@index([sousCommandeId])
   @@index([statut])

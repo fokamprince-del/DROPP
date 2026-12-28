@@ -20,6 +20,7 @@ model Mission {
   hub             Hub              @relation(fields: [hubId], references: [id])
   livreur         Livreur?         @relation(fields: [livreurId], references: [id])
   etiquettes      EtiquetteColis[]
+  versements      Versement[]
 
   @@index([livreurId, statut])
   @@index([statut])

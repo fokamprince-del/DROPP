@@ -2,6 +2,8 @@ model Story {
   id             String            @id @default(uuid()) @db.Uuid
   boutiqueId     String            @map("boutique_id") @db.Uuid
   mediaId        String            @map("media_id") @db.Uuid
+  /// Produit mis en avant (bouton « Voir le produit » du lecteur).
+  produitId      String?           @map("produit_id") @db.Uuid
   ordreCreation  Int               @default(0) @map("ordre_creation")
   visibilite     VisibiliteContenu @default(PUBLIC)
   statut         StatutPublication @default(PROCESSING)
@@ -9,9 +11,11 @@ model Story {
   dateExpiration DateTime          @map("date_expiration") @db.Timestamptz(3)
   boutique       Boutique          @relation(fields: [boutiqueId], references: [id])
   media          Media             @relation(fields: [mediaId], references: [id])
+  produit        Produit?          @relation(fields: [produitId], references: [id], onDelete: SetNull)
   vues           VueStory[]
 
   @@index([boutiqueId])
   @@index([dateExpiration])
+  @@index([produitId])
   @@map("stories")
 }

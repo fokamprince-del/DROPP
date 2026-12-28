@@ -2,6 +2,8 @@
 model Livreur {
   id                   String                @id @db.Uuid
   statut               StatutLivreur         @default(ACTIF)
+  /// Choisi par le livreur dans l'app : prêt à recevoir des missions.
+  enService            Boolean               @default(false) @map("en_service")
   numeroMobileMoney    String?               @map("numero_mobile_money")
   operateurMobileMoney OperateurMobileMoney? @map("operateur_mobile_money")
   dateCreation         DateTime              @default(now()) @map("date_creation") @db.Timestamptz(3)
