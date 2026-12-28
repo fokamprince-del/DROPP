@@ -61,6 +61,11 @@ Future<void> _afficher(
   _FauxKyc kyc,
   _FausseCapture capture,
 ) async {
+  // Écran haut : la liste ne construit que ce qui est visible.
+  tester.view.physicalSize = const Size(1200, 6000);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+
   final routeur = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const PageKycSelfie()),

@@ -8,6 +8,7 @@ import {
 import type { Response } from 'express';
 
 import { Prisma } from '@dropp/database';
+import { signalerErreur } from '../../instrument.js';
 
 const CORRESPONDANCES: Record<string, { statut: HttpStatus; message: string }> = {
   P2002: { statut: HttpStatus.CONFLICT, message: 'Cette ressource existe déjà.' },
@@ -31,6 +32,7 @@ export class PrismaExceptionFilter implements ExceptionFilter {
 
     if (!correspondance) {
       this.logger.error(`Prisma ${erreur.code} : ${erreur.message}`);
+      signalerErreur(erreur, { code: erreur.code });
       reponse.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         message: 'Erreur interne.',

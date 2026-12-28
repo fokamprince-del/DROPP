@@ -130,6 +130,13 @@ abstract final class IconesDropp {
   static const check = FontAwesomeIcons.check;
   static const ban = FontAwesomeIcons.ban;
   static const logout = FontAwesomeIcons.rightFromBracket;
+
+  // Livraison
+  static const appeler = FontAwesomeIcons.phone;
+  static const qrCode = FontAwesomeIcons.qrcode;
+  static const hub = FontAwesomeIcons.warehouse;
+  static const clavier = FontAwesomeIcons.keyboard;
+  static const lampe = FontAwesomeIcons.lightbulb;
 }
 
 //  static const accueil = Icons.home_outlined;

@@ -36,6 +36,9 @@ class FichierRefuse implements Exception {
 /// Propose galerie ou appareil photo (et vidéo si [video]) dans une feuille,
 /// puis prépare le fichier. `null` si l'utilisateur annule.
 ///
+/// [dureeMaxVideo] borne l'enregistrement à la caméra ; une vidéo de la
+/// galerie peut la dépasser : la vérifier avec `lireDureeVideo`.
+///
 /// Les photos sont recompressées en JPEG (2 048 px au plus, qualité 85) :
 /// moins de données mobiles, et le HEIC de l'iPhone devient un format
 /// accepté par l'API. Lève [FichierRefuse] si le fichier ne convient pas.
@@ -44,6 +47,7 @@ Future<FichierLocal?> choisirMedia(
   bool video = true,
   int tailleMaxImageMo = 10,
   int tailleMaxVideoMo = 100,
+  Duration dureeMaxVideo = const Duration(minutes: 3),
 }) async {
   final l10n = context.l10n;
   final source = await showModalBottomSheet<_Source>(
@@ -94,7 +98,7 @@ Future<FichierLocal?> choisirMedia(
       source: source == _Source.galerieVideo
           ? ImageSource.gallery
           : ImageSource.camera,
-      maxDuration: const Duration(minutes: 3),
+      maxDuration: dureeMaxVideo,
     ),
   };
   if (fichier == null) return null;

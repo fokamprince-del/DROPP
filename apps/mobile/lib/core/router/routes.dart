@@ -54,6 +54,9 @@ abstract final class Routes {
   // Achat (connexion requise)
   static const commandes = '/commandes';
   static String commande(String id) => '$commandes/$id';
+  static const finaliserCommande = '/commandes/nouvelle';
+  static String paiementCommande(String id) => '$commandes/$id/paiement';
+  static String commandeConfirmee(String id) => '$commandes/$id/confirmee';
 
   // Messagerie (connexion et téléphone vérifié)
   static const conversations = '/conversations';
@@ -62,7 +65,21 @@ abstract final class Routes {
   // Vendeur
   static const devenirVendeur = '/devenir-vendeur';
   static const espaceVendeur = '/vendeur';
+  static const mesProduits = '/vendeur/produits';
+  static const nouveauProduit = '/vendeur/produits/nouveau';
+  static String produitVendeur(String id) => '$mesProduits/$id';
+  static const nouvellePublication = '/vendeur/publications/nouvelle';
+  static const nouvelleStory = '/vendeur/stories/nouvelle';
+  static const ventes = '/vendeur/commandes';
+  static String vente(String id) => '$ventes/$id';
+  static const monArgent = '/vendeur/argent';
   static const kycCni = '/devenir-vendeur/cni';
+
+  // Livreur (comptes créés par l'équipe)
+  static const espaceLivreur = '/livreur';
+  static String mission(String id) => '$espaceLivreur/missions/$id';
+  static String scanMission(String id) => '$espaceLivreur/missions/$id/scan';
+  static const gainsLivreur = '/livreur/gains';
   static const kycInformations = '/devenir-vendeur/informations';
   static const kycSelfie = '/devenir-vendeur/selfie';
   static const kycRecapitulatif = '/devenir-vendeur/recapitulatif';
@@ -92,6 +109,7 @@ const prefixesConnexion = [
   Routes.commandes,
   Routes.conversations,
   Routes.notifications,
+  Routes.espaceLivreur,
 ];
 
 /// Préfixes qui demandent un téléphone vérifié (même règle que l'API).
@@ -100,7 +118,11 @@ const prefixesTelephone = [
   Routes.conversations,
   Routes.devenirVendeur,
   Routes.espaceVendeur,
+  Routes.espaceLivreur,
 ];
+
+/// Préfixes réservés aux livreurs actifs.
+const prefixesLivreur = [Routes.espaceLivreur];
 
 /// Préfixes réservés aux vendeurs.
 const prefixesVendeur = [Routes.espaceVendeur];

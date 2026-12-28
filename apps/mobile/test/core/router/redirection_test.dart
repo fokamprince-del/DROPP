@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 Utilisateur _utilisateur({
   bool vendeur = false,
   bool telephoneVerifie = true,
+  String? livreur,
 }) => Utilisateur(
   id: 'u1',
   prenom: 'Awa',
@@ -19,6 +20,8 @@ Utilisateur _utilisateur({
   estClient: true,
   estVendeur: vendeur,
   statutVendeur: vendeur ? 'ACTIF' : null,
+  estLivreur: livreur != null,
+  statutLivreur: livreur,
 );
 
 String? _aller(EtatSession session, String lien) =>
@@ -91,6 +94,28 @@ void main() {
     test('un vendeur accède à son espace et saute « devenir vendeur »', () {
       expect(_aller(vendeur, '/vendeur'), isNull);
       expect(_aller(vendeur, Routes.devenirVendeur), Routes.espaceVendeur);
+    });
+
+    test('seul un livreur actif ouvre l’espace livreur', () {
+      expect(_aller(client, Routes.espaceLivreur), Routes.profil);
+      expect(
+        _aller(
+          SessionConnectee(_utilisateur(livreur: 'SUSPENDU')),
+          Routes.mission('m1'),
+        ),
+        Routes.profil,
+      );
+      expect(
+        _aller(
+          SessionConnectee(_utilisateur(livreur: 'ACTIF')),
+          Routes.mission('m1'),
+        ),
+        isNull,
+      );
+      expect(
+        _aller(anonyme, Routes.gainsLivreur),
+        startsWith(Routes.connexion),
+      );
     });
 
     test('téléphone non vérifié : messagerie renvoyée vers la sécurité', () {

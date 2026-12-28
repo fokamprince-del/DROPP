@@ -19,7 +19,7 @@ import '../../../shared/widgets/messages_erreurs.dart';
 import '../../../shared/widgets/squelette.dart';
 import '../../../shared/widgets/vue_erreur.dart';
 import '../../../utils/format.dart';
-import '../../commandes/data/commandes.dart';
+import '../../livraison/data/livraison.dart';
 import '../application/panier.dart';
 import '../data/panier.dart';
 
@@ -124,8 +124,6 @@ class _Contenu extends ConsumerStatefulWidget {
 }
 
 class _ContenuState extends ConsumerState<_Contenu> {
-  bool _commande = false;
-
   /// Lance une action du panier ; l'erreur s'affiche en bas de l'écran.
   Future<void> _action(Future<void> Function() action) async {
     final l10n = context.l10n;
@@ -149,56 +147,8 @@ class _ContenuState extends ConsumerState<_Contenu> {
     }
   }
 
-  Future<void> _commander() async {
-    final l10n = context.l10n;
-    final confirme = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.commanderTitre),
-        content: Text(l10n.commanderTexte(delaiPaiementCommande.inMinutes)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.annuler),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commanderConfirmer),
-          ),
-        ],
-      ),
-    );
-    if (confirme != true || !mounted) return;
-
-    final routeur = GoRouter.of(context);
-    final messager = ScaffoldMessenger.of(context);
-    setState(() => _commande = true);
-    try {
-      final commande = await ref.read(commandesRepositoryProvider).passer();
-      ref.read(panierProvider.notifier).recharger();
-      unawaited(
-        routeur.push<void>(Routes.commande(commande.id), extra: commande),
-      );
-    } on ApiException catch (e) {
-      // Panier modifié entre-temps (stock, produit retiré) : on le relit.
-      ref.read(panierProvider.notifier).recharger();
-      messager.showSnackBar(
-        SnackBar(
-          content: Text(
-            messageErreurApi(
-              l10n,
-              e,
-              specifiques: {
-                TypeErreurApi.requeteInvalide: l10n.commanderPanierChange,
-              },
-            ),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _commande = false);
-    }
-  }
+  /// Les vérifications (stock, prix) sont refaites par l'API à la commande.
+  void _commander() => unawaited(context.push<void>(Routes.finaliserCommande));
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +156,8 @@ class _ContenuState extends ConsumerState<_Contenu> {
     final theme = Theme.of(context);
     final panier = widget.panier;
     final notifier = ref.read(panierProvider.notifier);
+    final estimation = ref.watch(estimationLivraisonProvider).value;
+    final total = estimation?.total ?? panier.sousTotal;
 
     return Column(
       children: [
@@ -220,7 +172,10 @@ class _ContenuState extends ConsumerState<_Contenu> {
             ),
             children: [
               for (final articles in panier.parBoutique.values) ...[
-                _EnTeteBoutique(article: articles.first),
+                _EnTeteBoutique(
+                  article: articles.first,
+                  frais: estimation?.fraisDe(articles.first.boutiqueId),
+                ),
                 for (final article in articles)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Espacements.s),
@@ -235,7 +190,7 @@ class _ContenuState extends ConsumerState<_Contenu> {
                   ),
                 const SizedBox(height: Espacements.s),
               ],
-              _Recapitulatif(panier: panier),
+              _Recapitulatif(panier: panier, estimation: estimation),
               const SizedBox(height: Espacements.m),
               Row(
                 children: [
@@ -283,17 +238,8 @@ class _ContenuState extends ConsumerState<_Contenu> {
                     ),
                   ),
                 FilledButton(
-                  onPressed: panier.commandable && !_commande
-                      ? _commander
-                      : null,
-                  child: _commande
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(
-                          l10n.panierCommander(formaterPrix(panier.sousTotal)),
-                        ),
+                  onPressed: panier.commandable ? _commander : null,
+                  child: Text(l10n.panierCommander(formaterPrix(total))),
                 ),
               ],
             ),
@@ -305,9 +251,12 @@ class _ContenuState extends ConsumerState<_Contenu> {
 }
 
 class _EnTeteBoutique extends StatelessWidget {
-  const _EnTeteBoutique({required this.article});
+  const _EnTeteBoutique({required this.article, this.frais});
 
   final ArticlePanier article;
+
+  /// Frais de livraison de cette boutique, une fois le quartier connu.
+  final num? frais;
 
   @override
   Widget build(BuildContext context) {
@@ -328,6 +277,11 @@ class _EnTeteBoutique extends StatelessWidget {
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
+            if (frais case final f?)
+              Text(
+                context.l10n.panierFraisBoutique(formaterPrix(f)),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ],
         ),
       ),
@@ -522,9 +476,12 @@ class _Quantite extends StatelessWidget {
 }
 
 class _Recapitulatif extends StatelessWidget {
-  const _Recapitulatif({required this.panier});
+  const _Recapitulatif({required this.panier, this.estimation});
 
   final Panier panier;
+
+  /// `null` tant que le quartier n'est pas choisi (frais inconnus).
+  final EstimationLivraison? estimation;
 
   @override
   Widget build(BuildContext context) {
@@ -570,9 +527,18 @@ class _Recapitulatif extends StatelessWidget {
       child: Column(
         children: [
           ligne(l10n.panierSousTotal, formaterPrix(panier.sousTotal)),
-          ligne(l10n.panierLivraison, l10n.panierLivraisonPlusTard),
+          ligne(
+            l10n.panierLivraison,
+            estimation == null
+                ? l10n.panierLivraisonSelonQuartier
+                : formaterPrix(estimation!.fraisLivraison),
+          ),
           const Divider(),
-          ligne(l10n.panierTotal, formaterPrix(panier.sousTotal), total: true),
+          ligne(
+            l10n.panierTotal,
+            formaterPrix(estimation?.total ?? panier.sousTotal),
+            total: true,
+          ),
         ],
       ),
     );

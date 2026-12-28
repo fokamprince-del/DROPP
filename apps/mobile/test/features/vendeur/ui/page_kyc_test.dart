@@ -40,10 +40,18 @@ class _FauxKyc extends KycRepository {
   }
 
   @override
-  Future<void> confirmerCni(DonneesCni donnees) async => confirmees = donnees;
+  Future<void> confirmerCni(DonneesCni donnees) async {
+    if (erreurConfirmation != null) throw erreurConfirmation!;
+    confirmees = donnees;
+  }
 }
 
 Future<void> _afficher(WidgetTester tester, _FauxKyc kyc) async {
+  // Écran haut : la liste ne construit que ce qui est visible.
+  tester.view.physicalSize = const Size(1200, 6000);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+
   final routeur = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const PageKycInformations()),
@@ -118,7 +126,7 @@ void main() {
       );
       await _afficher(tester, kyc);
 
-      await tester.tap(find.text('Remplir mes informations automatiquement'));
+      await tester.tap(find.text('Remplir automatiquement'));
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('Lecture de ta carte en cours…'), findsOneWidget);
@@ -155,7 +163,7 @@ void main() {
     );
     await _afficher(tester, kyc);
 
-    await tester.tap(find.text('Remplir mes informations automatiquement'));
+    await tester.tap(find.text('Remplir automatiquement'));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
 
@@ -185,7 +193,7 @@ void main() {
 
     expect(kyc.confirmees?.numeroCni, 'AB123456');
     expect(kyc.confirmees?.dateNaissance, DateTime.utc(1990, 5, 21));
-    expect(kyc.confirmees?.dateExpiration, DateTime.utc(2030, 1, 2));
+    expect(kyc.confirmees?.dateExpiration, DateTime.utc(2099, 1, 2));
     expect(find.text('page selfie'), findsOneWidget);
   });
 
@@ -211,7 +219,7 @@ void main() {
         type: TypeErreurApi.requeteInvalide,
         message: 'x',
         statusCode: 400,
-        details: ['Vous devez avoir au moins 18 ans pour vendre sur DROPP.'],
+        code: 'MINIMUM_AGE_NOT_MET',
       ),
     );
     await _afficher(tester, kyc);
@@ -219,7 +227,7 @@ void main() {
     await _cocherEtConfirmer(tester);
 
     expect(
-      find.text('Tu dois avoir au moins 18 ans pour vendre sur DROPP.'),
+      find.text("Tu n'as pas l'âge minimum requis pour vendre sur DROPP."),
       findsOneWidget,
     );
     expect(find.text('page selfie'), findsNothing);

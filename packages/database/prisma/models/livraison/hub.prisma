@@ -1,0 +1,12 @@
+/// Point de passage des colis entre la collecte et la remise (Akwa en V1).
+model Hub {
+  id           String    @id @default(uuid()) @db.Uuid
+  nom          String    @unique
+  ville        String    @default("Douala")
+  adresse      String
+  actif        Boolean   @default(true)
+  dateCreation DateTime  @default(now()) @map("date_creation") @db.Timestamptz(3)
+  missions     Mission[]
+
+  @@map("hubs")
+}

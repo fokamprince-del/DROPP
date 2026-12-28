@@ -20,6 +20,7 @@ model Utilisateur {
   updatedAt               DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
   client                  Client?
   vendeur                 Vendeur?
+  livreur                 Livreur?
   roles                   UtilisateurRole[]
   likes                   Aime[]
   commentaires            Commentaire[]
@@ -46,6 +47,8 @@ model Utilisateur {
   blocagesEmis            Blocage[]                 @relation("BlocageEmis")
   blocagesRecus           Blocage[]                 @relation("BlocageRecu")
   vuesStories             VueStory[]
+  versementsRecus         Versement[]               @relation("VersementBeneficiaire")
+  versementsDeclenches    Versement[]               @relation("VersementAdministrateur")
 
   @@map("utilisateurs")
 }

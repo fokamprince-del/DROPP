@@ -6,6 +6,7 @@ class Story {
     required this.boutique,
     required this.media,
     required this.dateCreation,
+    this.produitId,
     this.vue = false,
   });
 
@@ -13,6 +14,9 @@ class Story {
   final BoutiqueResume boutique;
   final MediaContenu media;
   final DateTime dateCreation;
+
+  /// Produit mis en avant, s'il est encore en vente.
+  final String? produitId;
 
   /// Connu du serveur pour les boutiques suivies seulement.
   final bool vue;
@@ -22,6 +26,7 @@ class Story {
     boutique: boutique,
     media: media,
     dateCreation: dateCreation,
+    produitId: produitId,
     vue: true,
   );
 
@@ -30,6 +35,7 @@ class Story {
     boutique: BoutiqueResume.fromJson(json['boutique'] as Map<String, dynamic>),
     media: MediaContenu.fromJson(json['media'] as Map<String, dynamic>),
     dateCreation: dateDepuis(json['dateCreation']),
+    produitId: (json['produit'] as Map<String, dynamic>?)?['id'] as String?,
     vue: json['vue'] as bool? ?? false,
   );
 }

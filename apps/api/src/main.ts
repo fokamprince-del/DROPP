@@ -1,3 +1,6 @@
+// Doit rester le premier import : Sentry s'initialise avant le reste.
+import './instrument.js';
+
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -10,7 +13,8 @@ import { writeFileSync } from 'node:fs';
 import { configurerOpenApi } from './infrastructure/http/openapi.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // rawBody : la signature des webhooks de paiement porte sur le corps brut.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   const config = app.get(ConfigService);
 
   configurerApplication(app);
@@ -28,7 +32,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   const port = config.getOrThrow<number>('app.port');
-  await app.listen(port);
+  await app.listen(port,'0.0.0.0');
 }
 
 await bootstrap();

@@ -18,6 +18,9 @@ import '../../features/catalogue/ui/pages/page_decouvrir.dart';
 import '../../features/catalogue/ui/pages/page_produit.dart';
 import '../../features/commandes/data/commandes.dart';
 import '../../features/commandes/ui/commandes_ui.dart';
+import '../../features/commandes/ui/page_commande_confirmee.dart';
+import '../../features/commandes/ui/page_finaliser_commande.dart';
+import '../../features/commandes/ui/page_validation_paiement.dart';
 import '../../features/demarrage/demarrage.dart';
 import '../../features/demarrage/page_bienvenue.dart';
 import '../../features/demarrage/page_demarrage.dart';
@@ -25,6 +28,10 @@ import '../../features/fil/data/modeles_fil.dart';
 import '../../features/fil/ui/pages/page_accueil.dart';
 import '../../features/fil/ui/pages/page_publication.dart';
 import '../../features/interactions/ui/page_favoris.dart';
+import '../../features/livreur/data/missions.dart';
+import '../../features/livreur/ui/page_espace_livreur.dart';
+import '../../features/livreur/ui/page_mission.dart';
+import '../../features/livreur/ui/page_scan.dart';
 import '../../features/messagerie/data/messagerie.dart';
 import '../../features/messagerie/ui/page_conversations.dart';
 import '../../features/messagerie/ui/page_discussion.dart';
@@ -36,12 +43,18 @@ import '../../features/profil/ui/page_modifier_profil.dart';
 import '../../features/profil/ui/page_profil.dart';
 import '../../features/profil/ui/pages_securite.dart';
 import '../../features/stories/ui/pages/lecteur_stories.dart';
+import '../../features/vendeur/ui/pages/page_ajouter_produit.dart';
 import '../../features/vendeur/ui/pages/page_devenir_vendeur.dart';
+import '../../features/vendeur/ui/pages/page_espace_vendeur.dart';
 import '../../features/vendeur/ui/pages/page_kyc_cni.dart';
 import '../../features/vendeur/ui/pages/page_kyc_information.dart';
 import '../../features/vendeur/ui/pages/page_kyc_recapitulatif.dart';
 import '../../features/vendeur/ui/pages/page_kyc_selfie.dart';
-import '../../shared/widgets/page_provisoire.dart';
+import '../../features/vendeur/ui/pages/page_mes_produits.dart';
+import '../../features/vendeur/ui/pages/page_mon_argent.dart';
+import '../../features/vendeur/ui/pages/page_nouvelle_publication.dart';
+import '../../features/vendeur/ui/pages/page_nouvelle_story.dart';
+import '../../features/vendeur/ui/pages/page_ventes.dart';
 import '../auth/session.dart';
 import 'redirection.dart';
 import 'routes.dart';
@@ -271,12 +284,33 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.commandes,
         builder: (context, state) => const PageCommandes(),
         routes: [
+          // Avant « :id », sinon « nouvelle » serait pris pour un id.
+          GoRoute(
+            path: 'nouvelle',
+            builder: (context, state) => const PageFinaliserCommande(),
+          ),
           GoRoute(
             path: ':id',
             builder: (context, state) => PageCommande(
               id: state.pathParameters['id']!,
               initiale: state.extra as Commande?,
             ),
+            routes: [
+              GoRoute(
+                path: 'paiement',
+                builder: (context, state) => PageValidationPaiement(
+                  id: state.pathParameters['id']!,
+                  contexte: state.extra as ContextePaiement?,
+                ),
+              ),
+              GoRoute(
+                path: 'confirmee',
+                builder: (context, state) => PageCommandeConfirmee(
+                  id: state.pathParameters['id']!,
+                  initiale: state.extra as Commande?,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -286,6 +320,38 @@ final routerProvider = Provider<GoRouter>((ref) {
           id: state.pathParameters['id']!,
           initiale: state.extra as Conversation?,
         ),
+      ),
+
+      // ── Livreur ──
+      GoRoute(
+        path: Routes.espaceLivreur,
+        builder: (context, state) => const PageEspaceLivreur(),
+        routes: [
+          GoRoute(
+            path: 'gains',
+            builder: (context, state) => const PageGainsLivreur(),
+          ),
+          GoRoute(
+            path: 'missions/:id',
+            builder: (context, state) =>
+                PageMission(id: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'scan',
+                pageBuilder: (context, state) => MaterialPage<void>(
+                  fullscreenDialog: true,
+                  child: PageScan(
+                    missionId: state.pathParameters['id']!,
+                    etape: EtapeScan.values.firstWhere(
+                      (e) => e.valeur == state.uri.queryParameters['etape'],
+                      orElse: () => EtapeScan.collecte,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
 
       // ── Vendeur ──
@@ -311,7 +377,51 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.espaceVendeur,
-        builder: (context, state) => const PageProvisoire('Espace vendeur'),
+        builder: (context, state) => const PageEspaceVendeur(),
+        routes: [
+          GoRoute(
+            path: 'produits',
+            builder: (context, state) => const PageMesProduits(),
+            routes: [
+              // Avant « :id », sinon « nouveau » serait pris pour un id.
+              GoRoute(
+                path: 'nouveau',
+                builder: (context, state) => const PageAjouterProduit(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    PageProduitVendeur(id: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'publications/nouvelle',
+            builder: (context, state) => const PageNouvellePublication(),
+          ),
+          GoRoute(
+            path: 'stories/nouvelle',
+            pageBuilder: (context, state) => const MaterialPage<void>(
+              fullscreenDialog: true,
+              child: PageNouvelleStory(),
+            ),
+          ),
+          GoRoute(
+            path: 'commandes',
+            builder: (context, state) => const PageVentes(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    PageVente(id: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'argent',
+            builder: (context, state) => const PageMonArgent(),
+          ),
+        ],
       ),
     ],
   );

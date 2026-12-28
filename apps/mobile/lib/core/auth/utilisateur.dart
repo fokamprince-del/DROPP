@@ -12,6 +12,8 @@ class Utilisateur {
     required this.estClient,
     required this.estVendeur,
     required this.statutVendeur,
+    this.estLivreur = false,
+    this.statutLivreur,
   });
 
   final String id;
@@ -28,12 +30,19 @@ class Utilisateur {
   final bool estVendeur;
   final String? statutVendeur;
 
+  /// Profil livreur, créé par l'équipe DROPP (`ACTIF` ou `SUSPENDU`).
+  final bool estLivreur;
+  final String? statutLivreur;
+
   static const statutVendeurActif = 'ACTIF';
 
   String get nomComplet => '$prenom $nom'.trim();
 
   /// Vendeur dont le KYC est validé : seul celui-là accède à l'espace vendeur.
   bool get estVendeurActif => estVendeur && statutVendeur == statutVendeurActif;
+
+  /// Seul un livreur actif accède à l'espace livreur.
+  bool get estLivreurActif => estLivreur && statutLivreur == 'ACTIF';
 
   factory Utilisateur.fromJson(Map<String, dynamic> json) => Utilisateur(
     id: json['id'] as String,
@@ -47,5 +56,7 @@ class Utilisateur {
     estClient: json['estClient'] as bool? ?? false,
     estVendeur: json['estVendeur'] as bool? ?? false,
     statutVendeur: json['statutVendeur'] as String?,
+    estLivreur: json['estLivreur'] as bool? ?? false,
+    statutLivreur: json['statutLivreur'] as String?,
   );
 }

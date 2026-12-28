@@ -1,0 +1,41 @@
+/// Argent sortant vers un compte Mobile Money, déclenché par l'équipe : vente
+/// libérée, gain d'un livreur ou remboursement d'un client. Un versement paie
+/// une seule source ; un index unique partiel (voir la migration) interdit
+/// deux versements non échoués pour la même source.
+model Versement {
+  id                   String               @id @default(uuid()) @db.Uuid
+  type                 TypeVersement
+  statut               StatutVersement      @default(EN_ATTENTE)
+  beneficiaireId       String               @map("beneficiaire_id") @db.Uuid
+  montant              Decimal              @db.Decimal(12, 2)
+  devise               String               @default("XAF")
+  moyenPaiement        MoyenPaiement        @map("moyen_paiement")
+  /// Numéro crédité (E.164).
+  telephone            String
+  /// Payé hors de l'API (tableau de bord de l'agrégateur, espèces…).
+  manuel               Boolean              @default(false)
+  fournisseur          FournisseurPaiement?
+  referenceFournisseur String?              @map("reference_fournisseur")
+  /// Dernière erreur, ou référence donnée par l'équipe pour un paiement manuel.
+  note                 String?
+  administrateurId     String               @map("administrateur_id") @db.Uuid
+  sequestreId          String?              @map("sequestre_id") @db.Uuid
+  missionId            String?              @map("mission_id") @db.Uuid
+  remboursementId      String?              @map("remboursement_id") @db.Uuid
+  dateCreation         DateTime             @default(now()) @map("date_creation") @db.Timestamptz(3)
+  dateExecution        DateTime?            @map("date_execution") @db.Timestamptz(3)
+  beneficiaire         Utilisateur          @relation("VersementBeneficiaire", fields: [beneficiaireId], references: [id])
+  administrateur       Utilisateur          @relation("VersementAdministrateur", fields: [administrateurId], references: [id])
+  sequestre            Sequestre?           @relation(fields: [sequestreId], references: [id])
+  mission              Mission?             @relation(fields: [missionId], references: [id])
+  remboursement        Remboursement?       @relation(fields: [remboursementId], references: [id])
+
+  @@unique([fournisseur, referenceFournisseur])
+  @@index([statut])
+  @@index([beneficiaireId])
+  @@index([sequestreId])
+  @@index([missionId])
+  @@index([remboursementId])
+  @@index([dateCreation])
+  @@map("versements")
+}

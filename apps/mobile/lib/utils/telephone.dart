@@ -28,3 +28,21 @@ String masquerTelephone(String international) {
   final fin = international.length;
   return '${international.substring(0, fin - 6)} •• •• ${international.substring(fin - 2)}';
 }
+
+/// Opérateur probable d'un mobile camerounais au format international
+/// (`+2376…`) : `'mtn'`, `'orange'` ou `null` si inconnu. Indicatif seulement
+/// (portabilité) : le client peut toujours choisir l'autre moyen.
+String? operateurProbable(String international) {
+  final m = RegExp(r'^\+2376(\d)(\d)').firstMatch(international);
+  if (m == null) return null;
+  final a = int.parse(m.group(1)!);
+  final b = int.parse(m.group(2)!);
+  if (a == 7) return 'mtn';
+  if (a == 9) return 'orange';
+  if (a == 5) return b <= 4 ? 'mtn' : 'orange';
+  if (a == 8) {
+    if (b <= 4) return 'mtn';
+    if (b >= 6) return 'orange';
+  }
+  return null;
+}

@@ -7,6 +7,7 @@ model Remboursement {
   dateCreation   DateTime            @default(now()) @map("date_creation") @db.Timestamptz(3)
   dateExecution  DateTime?           @map("date_execution") @db.Timestamptz(3)
   sousCommande   SousCommande        @relation(fields: [sousCommandeId], references: [id])
+  versements     Versement[]
 
   @@index([sousCommandeId])
   @@index([statut])

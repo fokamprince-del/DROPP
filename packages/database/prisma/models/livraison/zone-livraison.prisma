@@ -1,0 +1,16 @@
+/// Zone de livraison (quartiers de Douala en V1). Frais d'une boutique :
+/// base + supplément de la zone + supplément par article (paramètres).
+model ZoneLivraison {
+  id           String     @id @default(uuid()) @db.Uuid
+  nom          String
+  ville        String     @default("Douala")
+  supplement   Decimal    @default(0) @db.Decimal(12, 2)
+  actif        Boolean    @default(true)
+  ordre        Int        @default(0)
+  dateCreation DateTime   @default(now()) @map("date_creation") @db.Timestamptz(3)
+  commandes    Commande[]
+
+  @@unique([ville, nom])
+  @@index([actif])
+  @@map("zones_livraison")
+}

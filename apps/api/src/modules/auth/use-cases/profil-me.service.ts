@@ -21,6 +21,8 @@ export class ProfilMeService {
         derniereConnexion: true,
         client: { select: { statutClient: true } },
         vendeur: { select: { statutVendeur: true } },
+        livreur: { select: { statut: true } },
+        roles: { select: { role: { select: { nom: true } } } },
       },
     });
 
@@ -41,6 +43,10 @@ export class ProfilMeService {
       statutClient: utilisateur.client?.statutClient ?? null,
       estVendeur: utilisateur.vendeur !== null,
       statutVendeur: utilisateur.vendeur?.statutVendeur ?? null,
+      estLivreur: utilisateur.livreur !== null,
+      statutLivreur: utilisateur.livreur?.statut ?? null,
+      /** Rôles d'administration (vide pour un utilisateur ordinaire). */
+      roles: utilisateur.roles.map((r) => r.role.nom),
     };
   }
 }

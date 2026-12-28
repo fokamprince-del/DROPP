@@ -5,10 +5,17 @@ model Commande {
   statut              StatutCommande            @default(EN_ATTENTE_PAIEMENT)
   montantTotal        Decimal                   @map("montant_total") @db.Decimal(12, 2)
   devise              String                    @default("XAF")
+  /// Somme des frais de livraison des sous-commandes (inclus dans montantTotal).
+  fraisLivraison      Decimal                   @default(0) @map("frais_livraison") @db.Decimal(12, 2)
+  zoneLivraisonId     String?                   @map("zone_livraison_id") @db.Uuid
+  /// Créneau choisi par le client (ex. "MATIN", "APRES_MIDI", "SOIR").
+  creneauLivraison    String?                   @map("creneau_livraison")
+  zoneLivraison       ZoneLivraison?            @relation(fields: [zoneLivraisonId], references: [id])
   dateCreation        DateTime                  @default(now()) @map("date_creation") @db.Timestamptz(3)
   passageCommande     PassageCommande           @relation(fields: [passageCommandeId], references: [id])
   utilisateur         Utilisateur               @relation(fields: [utilisateurId], references: [id])
   sousCommandes       SousCommande[]
+  mission             Mission?
   allocationsPaiement AllocationPaiement[]
   adresseLivraison    AdresseLivraisonCommande?
 

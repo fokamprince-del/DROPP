@@ -12,6 +12,7 @@ model LigneSousCommande {
   produit            Produit?         @relation(fields: [produitId], references: [id])
   varianteProduit    VarianteProduit? @relation(fields: [varianteProduitId], references: [id])
   avis               Avis?
+  etiquette          EtiquetteColis?
 
   @@index([articleCommandeId])
   @@index([produitId])

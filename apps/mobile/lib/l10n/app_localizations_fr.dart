@@ -1967,4 +1967,1049 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get kycErrConsentementRequis =>
       'Tu dois accepter le traitement de tes documents pour envoyer ton dossier.';
+
+  @override
+  String get erreurNomTropCourt => '3 caractères minimum.';
+
+  @override
+  String get erreurDescriptionTropCourte =>
+      '10 caractères minimum : décris ton produit.';
+
+  @override
+  String get erreurMontantInvalide => 'Montant invalide.';
+
+  @override
+  String get vendeurEspaceTitre => 'Espace vendeur';
+
+  @override
+  String get vendeurPublierTitre => 'Publier sur DROPP';
+
+  @override
+  String get vendeurPublierProduit => 'Un produit';
+
+  @override
+  String get vendeurPublierProduitTexte =>
+      'Photos, prix et stock : il apparaît dans le Marché.';
+
+  @override
+  String get vendeurPublierPublication => 'Une publication';
+
+  @override
+  String get vendeurPublierPublicationTexte =>
+      'Photo, vidéo ou carrousel dans le fil, avec tes produits.';
+
+  @override
+  String get vendeurPublierStory => 'Une story';
+
+  @override
+  String get vendeurPublierStoryTexte =>
+      'Photo ou vidéo de 15 s, visible 24 h.';
+
+  @override
+  String get vendeurMesProduits => 'Mes produits';
+
+  @override
+  String get vendeurVoirMaBoutique => 'Voir ma boutique';
+
+  @override
+  String vendeurNombreEnVente(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produits en vente',
+      one: '1 produit en vente',
+      zero: 'Aucun produit en vente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vendeurNombreRuptures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en rupture',
+      one: '1 en rupture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vendeurAjouterProduit => 'Ajouter un produit';
+
+  @override
+  String get vendeurMedias => 'Photos et vidéos';
+
+  @override
+  String get vendeurMediasAide =>
+      '10 au plus. La première photo sert de couverture.';
+
+  @override
+  String get vendeurAjouterMedia => 'Ajouter une photo ou une vidéo';
+
+  @override
+  String get vendeurRetirerMedia => 'Retirer';
+
+  @override
+  String get vendeurCouverture => 'Couverture';
+
+  @override
+  String vendeurVideoTropLongue(int secondes) {
+    return 'Vidéo trop longue : $secondes secondes au plus.';
+  }
+
+  @override
+  String get vendeurInformations => 'Informations';
+
+  @override
+  String get vendeurNomProduit => 'Nom du produit';
+
+  @override
+  String get vendeurDescription => 'Description';
+
+  @override
+  String get vendeurDescriptionAide =>
+      'Matière, état, dimensions, conseils d\'entretien…';
+
+  @override
+  String get vendeurCategorie => 'Catégorie';
+
+  @override
+  String get vendeurChoisirCategorie => 'Choisir une catégorie';
+
+  @override
+  String get vendeurCategoriesChargement => 'Chargement des catégories…';
+
+  @override
+  String get vendeurPrix => 'Prix';
+
+  @override
+  String get vendeurStockEtVariantes => 'Stock et variantes';
+
+  @override
+  String get vendeurAvecVariantes => 'Plusieurs tailles ou couleurs';
+
+  @override
+  String get vendeurAvecVariantesAide =>
+      'Un stock (et un prix si besoin) par variante.';
+
+  @override
+  String get vendeurStock => 'Stock';
+
+  @override
+  String get vendeurTaille => 'Taille';
+
+  @override
+  String get vendeurTailleExemple => 'M, 42…';
+
+  @override
+  String get vendeurCouleur => 'Couleur';
+
+  @override
+  String get vendeurCouleurExemple => 'Rouge…';
+
+  @override
+  String get vendeurPrixVariante => 'Prix (FCFA)';
+
+  @override
+  String get vendeurPrixDeBase => 'Prix de base';
+
+  @override
+  String get vendeurAjouterVariante => 'Ajouter une variante';
+
+  @override
+  String get vendeurVarianteStandard => 'Standard';
+
+  @override
+  String vendeurVarianteNumero(int numero) {
+    return 'Variante $numero';
+  }
+
+  @override
+  String get vendeurPublierLeProduit => 'Publier le produit';
+
+  @override
+  String get vendeurProduitImageRequise =>
+      'Ajoute au moins une photo : elle sert de couverture dans le Marché.';
+
+  @override
+  String get vendeurEtapeProduit => 'Création du produit…';
+
+  @override
+  String vendeurEtapeVariantes(int n, int total) {
+    return 'Variantes $n/$total…';
+  }
+
+  @override
+  String vendeurEtapeMedias(int n, int total) {
+    return 'Envoi des médias $n/$total…';
+  }
+
+  @override
+  String get vendeurReprendreEnvoi =>
+      'Le produit est enregistré : touche « Réessayer » pour terminer l\'envoi.';
+
+  @override
+  String get vendeurProduitPublie => 'Produit enregistré.';
+
+  @override
+  String get vendeurAucunProduit => 'Aucun produit ici';
+
+  @override
+  String get vendeurAucunProduitTexte =>
+      'Ajoute ton premier produit pour qu\'il apparaisse dans le Marché.';
+
+  @override
+  String get vendeurFiltreEnVente => 'En vente';
+
+  @override
+  String get vendeurFiltreBrouillons => 'Brouillons';
+
+  @override
+  String get vendeurFiltreArchives => 'Archivés';
+
+  @override
+  String get vendeurStatutPublie => 'En vente';
+
+  @override
+  String get vendeurStatutBrouillon => 'Brouillon';
+
+  @override
+  String get vendeurStatutEnTraitement => 'En traitement';
+
+  @override
+  String get vendeurStatutRejete => 'Refusé par la modération';
+
+  @override
+  String get vendeurStatutArchive => 'Archivé';
+
+  @override
+  String get vendeurRupture => 'Rupture de stock';
+
+  @override
+  String vendeurEnStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en stock',
+      one: '1 en stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vendeurMonProduit => 'Mon produit';
+
+  @override
+  String get vendeurVoirCommeClient => 'Voir comme un client';
+
+  @override
+  String get vendeurBrouillonAide =>
+      'Ce produit n\'est pas encore en vente : il lui faut une description, un prix et au moins une photo.';
+
+  @override
+  String get vendeurModifierStock => 'Modifier le stock';
+
+  @override
+  String get vendeurAjouterUn => 'Ajouter 1';
+
+  @override
+  String get vendeurRetirerUn => 'Retirer 1';
+
+  @override
+  String get vendeurRaisonAjustement => 'Ajustement manuel depuis l\'app';
+
+  @override
+  String get vendeurStockMisAJour => 'Stock mis à jour.';
+
+  @override
+  String get vendeurArchiver => 'Retirer de la vente';
+
+  @override
+  String get vendeurArchiverAide =>
+      'Le produit disparaît du Marché. Tu pourras le remettre en vente.';
+
+  @override
+  String get vendeurRestaurer => 'Remettre en vente';
+
+  @override
+  String get vendeurRestaurerAide =>
+      'Le produit revient dans le Marché s\'il est complet.';
+
+  @override
+  String get vendeurProduitArchive => 'Produit retiré de la vente.';
+
+  @override
+  String get vendeurProduitRestaure => 'Produit remis en vente.';
+
+  @override
+  String get vendeurSupprimerProduitTitre => 'Supprimer ce produit ?';
+
+  @override
+  String get vendeurSupprimerProduitTexte =>
+      'Il sera retiré de ta boutique et de tes publications.';
+
+  @override
+  String get vendeurProduitSupprime => 'Produit supprimé.';
+
+  @override
+  String get vendeurNouvellePublication => 'Nouvelle publication';
+
+  @override
+  String get vendeurPublicationMediasAide =>
+      'Une photo, une vidéo ou un carrousel de 2 à 10 médias. Le premier sert de couverture.';
+
+  @override
+  String get vendeurPublicationMediaRequis =>
+      'Ajoute au moins une photo ou une vidéo.';
+
+  @override
+  String get vendeurLegende => 'Légende';
+
+  @override
+  String get vendeurLegendeAide =>
+      'Raconte ton produit, donne un prix, une promo…';
+
+  @override
+  String get vendeurVisibilite => 'Visible par';
+
+  @override
+  String get vendeurVisibilitePublic => 'Tout le monde';
+
+  @override
+  String get vendeurVisibiliteAbonnes => 'Mes abonnés';
+
+  @override
+  String vendeurProduitsLies(int nombre, int max) {
+    return 'Produits liés ($nombre/$max)';
+  }
+
+  @override
+  String get vendeurLierProduits => 'Choisir';
+
+  @override
+  String get vendeurRetirerProduit => 'Retirer ce produit';
+
+  @override
+  String get vendeurValider => 'Valider';
+
+  @override
+  String get vendeurPublier => 'Publier';
+
+  @override
+  String get vendeurPublicationEnLigne => 'Publication en ligne.';
+
+  @override
+  String get vendeurNouvelleStory => 'Nouvelle story';
+
+  @override
+  String get vendeurStoryChoisir =>
+      'Touche pour choisir une photo ou une vidéo';
+
+  @override
+  String get vendeurStoryChanger => 'Changer';
+
+  @override
+  String vendeurStoryAide(int secondes) {
+    return 'Visible 24 h. Vidéo de $secondes secondes au plus.';
+  }
+
+  @override
+  String get vendeurPublierStoryBouton => 'Publier la story';
+
+  @override
+  String get vendeurStoryEnLigne => 'Story en ligne pour 24 h.';
+
+  @override
+  String get creneauMatin => 'Matin · 8 h – 12 h';
+
+  @override
+  String get creneauApresMidi => 'Après-midi · 12 h – 16 h';
+
+  @override
+  String get creneauSoir => 'Soir · 16 h – 20 h';
+
+  @override
+  String get moyenMtn => 'MTN Mobile Money';
+
+  @override
+  String get moyenOrange => 'Orange Money';
+
+  @override
+  String panierFraisBoutique(String prix) {
+    return 'Livraison $prix';
+  }
+
+  @override
+  String get panierLivraisonSelonQuartier => 'Selon ton quartier';
+
+  @override
+  String get finaliserTitre => 'Finaliser la commande';
+
+  @override
+  String get finaliserLivraison => 'Livraison';
+
+  @override
+  String get finaliserQuartier => 'Quartier';
+
+  @override
+  String get finaliserChoisirQuartier => 'Choisis ton quartier';
+
+  @override
+  String get finaliserLieu => 'Lieu de livraison';
+
+  @override
+  String get finaliserLieuExemple => 'Ex. : Carrefour Agip, immeuble bleu';
+
+  @override
+  String get finaliserIndications => 'Indications pour le livreur (facultatif)';
+
+  @override
+  String get finaliserIndicationsExemple =>
+      'Ex. : appeler en arrivant, 2e étage';
+
+  @override
+  String get finaliserCreneau => 'Créneau de livraison';
+
+  @override
+  String get finaliserPaiement => 'Paiement';
+
+  @override
+  String get finaliserChoisirMoyen =>
+      'Choisis MTN ou Orange et indique un numéro valide.';
+
+  @override
+  String get finaliserNumero => 'Numéro Mobile Money';
+
+  @override
+  String get finaliserNumeroAide =>
+      'La demande de paiement arrive sur ce numéro.';
+
+  @override
+  String get finaliserRecapitulatif => 'Récapitulatif';
+
+  @override
+  String finaliserBoutique(String boutique, int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre articles',
+      one: '1 article',
+    );
+    return '$boutique · $_temp0';
+  }
+
+  @override
+  String get finaliserLivraisonBoutique => 'Livraison';
+
+  @override
+  String get finaliserCalcul => 'Calcul des frais…';
+
+  @override
+  String get finaliserChoisirQuartierPourFrais =>
+      'Choisis ton quartier pour voir les frais de livraison.';
+
+  @override
+  String finaliserDelai(int minutes) {
+    return 'Les articles sont réservés $minutes minutes, le temps du paiement. L\'argent est gardé par DROPP jusqu\'à la livraison.';
+  }
+
+  @override
+  String get finaliserPayer => 'Payer';
+
+  @override
+  String finaliserPayerMontant(String prix) {
+    return 'Payer $prix';
+  }
+
+  @override
+  String get validationTitre => 'Validation du paiement';
+
+  @override
+  String get validationAttenteTitre => 'Valide le paiement sur ton téléphone';
+
+  @override
+  String validationAttenteTexte(String numero) {
+    return 'Une demande a été envoyée au $numero. Saisis ton code secret pour confirmer.';
+  }
+
+  @override
+  String get validationAttenteTexteSansNumero =>
+      'Une demande a été envoyée sur ton téléphone. Saisis ton code secret pour confirmer.';
+
+  @override
+  String get validationEchecTitre => 'Paiement non abouti';
+
+  @override
+  String get validationEchecTexte =>
+      'Le paiement a été refusé ou annulé. Tes articles restent réservés : réessaie ou change de numéro.';
+
+  @override
+  String get validationExpireeTitre => 'Délai de paiement dépassé';
+
+  @override
+  String get validationExpireeTexte =>
+      'La commande a été annulée et les articles remis en vente. Aucun argent n\'a été prélevé.';
+
+  @override
+  String get validationOuvrirPage => 'Ouvrir la page de paiement';
+
+  @override
+  String validationAide(String code) {
+    return 'Pas reçu la demande ? Compose $code puis valide le paiement en attente.';
+  }
+
+  @override
+  String get validationCopierCode => 'Copier le code';
+
+  @override
+  String get validationChangerNumero => 'Changer de numéro';
+
+  @override
+  String get validationRelancer => 'Envoyer la demande';
+
+  @override
+  String get validationDejaTraitee =>
+      'Cette commande n\'attend plus de paiement.';
+
+  @override
+  String get validationRetourPanier => 'Retour au panier';
+
+  @override
+  String get validationVoirCommande => 'Voir la commande';
+
+  @override
+  String get confirmeeTitre => 'Commande confirmée !';
+
+  @override
+  String get confirmeeTexte =>
+      'Paiement reçu. Le vendeur prépare ta commande ; tu seras prévenu à chaque étape.';
+
+  @override
+  String confirmeeBoutiques(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre boutiques',
+      one: '1 boutique',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmeeSuivre => 'Suivre ma commande';
+
+  @override
+  String get confirmeeContinuer => 'Continuer mes achats';
+
+  @override
+  String get commandeAPayer =>
+      'Tes articles sont réservés. Paie avant la fin du délai pour confirmer la commande.';
+
+  @override
+  String get commandePayerMaintenant => 'Payer maintenant';
+
+  @override
+  String commandeRefusee(String motif) {
+    return 'Refusée par le vendeur : $motif. Tu es remboursé.';
+  }
+
+  @override
+  String commandeDontLivraison(String prix) {
+    return 'Dont livraison $prix';
+  }
+
+  @override
+  String get ventesTitre => 'Commandes à traiter';
+
+  @override
+  String get ventesAConfirmer => 'À confirmer';
+
+  @override
+  String get ventesToutes => 'Toutes';
+
+  @override
+  String get ventesVideAConfirmer => 'Rien à confirmer';
+
+  @override
+  String get ventesVide => 'Aucune commande pour l\'instant';
+
+  @override
+  String get ventesVideTexte =>
+      'Les commandes payées par tes clients apparaissent ici.';
+
+  @override
+  String get ventesClient => 'Client';
+
+  @override
+  String ventesArticles(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre articles',
+      one: '1 article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ventesRestant(String duree) {
+    return '$duree pour confirmer';
+  }
+
+  @override
+  String get ventesDelaiDepasse => 'Délai de confirmation dépassé';
+
+  @override
+  String vendeurNombreAConfirmer(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre commandes à confirmer',
+      one: '1 commande à confirmer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get venteTitre => 'Commande';
+
+  @override
+  String venteAConfirmerAvant(String duree) {
+    return 'Confirme ou refuse dans les $duree. Sans réponse, la commande est refusée et le client remboursé.';
+  }
+
+  @override
+  String venteMotifRefus(String motif) {
+    return 'Refusée : $motif';
+  }
+
+  @override
+  String get venteCommission => 'Commission DROPP';
+
+  @override
+  String get venteNet => 'Tu reçois';
+
+  @override
+  String get venteSequestreTexte =>
+      'L\'argent est gardé par DROPP et t\'est versé après la livraison.';
+
+  @override
+  String get venteConfirmer => 'Confirmer la commande';
+
+  @override
+  String get venteRefuser => 'Refuser';
+
+  @override
+  String get venteConfirmee => 'Commande confirmée. Prépare les articles.';
+
+  @override
+  String get venteRefusee => 'Commande refusée. Le client est remboursé.';
+
+  @override
+  String get venteDejaTraitee => 'Cette commande a déjà été traitée.';
+
+  @override
+  String get venteRefuserTitre => 'Refuser la commande ?';
+
+  @override
+  String get venteRefuserTexte =>
+      'Le client sera remboursé. Indique-lui pourquoi.';
+
+  @override
+  String get venteMotif => 'Motif';
+
+  @override
+  String get refusMotifRupture => 'Article en rupture';
+
+  @override
+  String get refusMotifIndisponible => 'Je ne suis pas disponible';
+
+  @override
+  String get refusMotifZone => 'Quartier non desservi';
+
+  @override
+  String get argentTitre => 'Mon argent';
+
+  @override
+  String get argentEnSequestre => 'En attente';
+
+  @override
+  String get argentLibere => 'Disponible';
+
+  @override
+  String get argentExplication =>
+      'L\'argent d\'une vente reste gardé par DROPP jusqu\'à la livraison, puis devient disponible. L\'équipe DROPP te le verse ensuite sur ton compte Mobile Money.';
+
+  @override
+  String argentCommission(String prix) {
+    return 'Commission : $prix';
+  }
+
+  @override
+  String argentRembourse(String prix) {
+    return 'Remboursé : $prix';
+  }
+
+  @override
+  String get argentMouvements => 'Derniers mouvements';
+
+  @override
+  String get argentVide => 'Pas encore de vente';
+
+  @override
+  String get argentVideTexte => 'Tes ventes payées apparaîtront ici.';
+
+  @override
+  String get argentStatutSequestre => 'En attente de livraison';
+
+  @override
+  String get argentStatutLibere => 'Disponible';
+
+  @override
+  String get argentStatutRembourse => 'Remboursée au client';
+
+  @override
+  String argentLiberationPrevue(String date) {
+    return 'Disponible vers le $date';
+  }
+
+  @override
+  String get livraisonAAttribuer => 'En attente d\'un livreur';
+
+  @override
+  String get livraisonAttribuee => 'Livreur attribué';
+
+  @override
+  String get livraisonEnCollecte => 'Collecte en cours';
+
+  @override
+  String get livraisonAuHub => 'Au hub DROPP';
+
+  @override
+  String get livraisonEnRemise => 'En cours de remise';
+
+  @override
+  String get livraisonLivree => 'Livrée';
+
+  @override
+  String get livraisonAnnulee => 'Livraison annulée';
+
+  @override
+  String get articleACollecter => 'En préparation';
+
+  @override
+  String get articleCollecte => 'Collecté';
+
+  @override
+  String get articleAuHub => 'Au hub';
+
+  @override
+  String get articleARemettre => 'En remise';
+
+  @override
+  String get articleRemis => 'Remis';
+
+  @override
+  String get profilSectionLivreur => 'Livraison';
+
+  @override
+  String get livreurEspaceTitre => 'Mes missions';
+
+  @override
+  String get livreurGainsTitre => 'Mes gains';
+
+  @override
+  String livreurGainsDuJour(String montant, int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre livraisons',
+      one: '1 livraison',
+      zero: 'aucune livraison',
+    );
+    return 'Aujourd\'hui : $montant · $_temp0';
+  }
+
+  @override
+  String get livreurAucuneMission => 'Aucune mission pour l\'instant';
+
+  @override
+  String get livreurAucuneMissionTexte =>
+      'Les missions attribuées par l\'équipe DROPP apparaissent ici. Tire vers le bas pour actualiser.';
+
+  @override
+  String get livreurLivreesAujourdhui => 'Livrées aujourd\'hui';
+
+  @override
+  String livreurBoutiques(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre boutiques',
+      one: '1 boutique',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livreurColis(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre colis',
+      one: '1 colis',
+      zero: 'aucun colis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String livreurColisRestants(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre restants',
+      one: '1 restant',
+      zero: 'tout est remis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livreurTourneeTitre => 'Tournée';
+
+  @override
+  String get livreurEtapeCollecte => 'Collecte chez les boutiques';
+
+  @override
+  String get livreurEtapeHub => 'Dépôt au hub';
+
+  @override
+  String get livreurEtapeRemise => 'Remise au client';
+
+  @override
+  String get livreurScannerCollecte => 'Scanner à la collecte';
+
+  @override
+  String get livreurScannerHub => 'Scanner au hub';
+
+  @override
+  String get livreurScannerRemise => 'Scanner chez le client';
+
+  @override
+  String get livreurSaisirCode => 'Saisir le code du client';
+
+  @override
+  String get livreurAttenteVendeur =>
+      'En attente de confirmation d\'une boutique';
+
+  @override
+  String get livreurVenteNonConfirmee =>
+      'La boutique n\'a pas encore confirmé : rien à collecter pour l\'instant.';
+
+  @override
+  String get livreurAppeler => 'Appeler';
+
+  @override
+  String get livreurCodeTitre => 'Code de remise';
+
+  @override
+  String get livreurCodeTexte =>
+      'Demande au client son code à 4 chiffres, affiché dans sa commande. 5 essais au plus.';
+
+  @override
+  String get livreurValiderRemise => 'Valider la remise';
+
+  @override
+  String get livreurCodeIncorrect =>
+      'Code incorrect. Vérifie-le avec le client.';
+
+  @override
+  String get livreurRemiseBloquee =>
+      'Remise impossible pour l\'instant (trop d\'essais ou colis manquant). Appelle le support DROPP.';
+
+  @override
+  String get livreurRemiseReussie => 'Commande livrée. Merci !';
+
+  @override
+  String get livreurLampe => 'Lampe';
+
+  @override
+  String livreurScanOk(String nom) {
+    return '$nom : scanné';
+  }
+
+  @override
+  String livreurScanDeja(String nom) {
+    return '$nom : déjà scanné à cette étape';
+  }
+
+  @override
+  String get livreurScanInconnu => 'Étiquette inconnue. Vérifie le code.';
+
+  @override
+  String get livreurScanAutreMission =>
+      'Ce colis ne fait pas partie de tes missions.';
+
+  @override
+  String get livreurScanMauvaiseEtape =>
+      'Ce colis ne peut pas être scanné à cette étape.';
+
+  @override
+  String livreurScanProgression(int faits, int total) {
+    return '$faits sur $total colis scannés';
+  }
+
+  @override
+  String get livreurScanTermine => 'Tous les colis sont scannés.';
+
+  @override
+  String get livreurSaisieManuelle => 'Saisir le code';
+
+  @override
+  String get livreurCodeEtiquette => 'Code de l\'étiquette';
+
+  @override
+  String get livreurValiderCode => 'Valider';
+
+  @override
+  String get livreurContinuer => 'Continuer';
+
+  @override
+  String get livreurTerminerScan => 'Terminer';
+
+  @override
+  String get livreurCameraIndisponible =>
+      'Caméra indisponible. Autorise l\'accès à la caméra ou saisis le code imprimé sous le QR.';
+
+  @override
+  String get livreurGainsEnAttente => 'À verser';
+
+  @override
+  String get livreurGainsVerses => 'Déjà versé';
+
+  @override
+  String get livreurGainsExplication =>
+      'Tu touches 75 % des frais de chaque livraison. L\'équipe DROPP verse tes gains sur ton Mobile Money.';
+
+  @override
+  String livreurLivraisons(int nombre) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nombre,
+      locale: localeName,
+      other: '$nombre livraisons',
+      one: '1 livraison',
+      zero: 'Aucune livraison',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get livreurGainVerse => 'versé';
+
+  @override
+  String get livreurGainEnAttente => 'à verser';
+
+  @override
+  String get suiviPreparation => 'Préparation';
+
+  @override
+  String get suiviCollecte => 'Collecte';
+
+  @override
+  String get suiviHub => 'Hub';
+
+  @override
+  String get suiviLivree => 'Livrée';
+
+  @override
+  String get suiviCodeTitre => 'Ton code de remise';
+
+  @override
+  String get suiviCodeTexte =>
+      'Donne-le au livreur seulement quand tu as tous tes articles en main.';
+
+  @override
+  String suiviLivreur(String prenom) {
+    return 'Livreur : $prenom';
+  }
+
+  @override
+  String get problemeSignaler => 'Signaler un problème';
+
+  @override
+  String get problemeTitre => 'Signaler un problème';
+
+  @override
+  String get problemeArticleManquant => 'Article manquant';
+
+  @override
+  String get problemeArticleEndommage => 'Article endommagé';
+
+  @override
+  String get problemeNonConforme => 'Pas conforme à l\'annonce';
+
+  @override
+  String get problemeNonRecu => 'Commande non reçue';
+
+  @override
+  String get problemeAutre => 'Autre';
+
+  @override
+  String get problemeDescription => 'Décris le problème';
+
+  @override
+  String get problemeDescriptionAide =>
+      '10 caractères au moins. Le support DROPP te contactera.';
+
+  @override
+  String get problemeArgentBloque =>
+      'Le paiement de cette boutique reste bloqué le temps du traitement.';
+
+  @override
+  String get problemeEnvoyer => 'Envoyer';
+
+  @override
+  String get problemeEnvoye =>
+      'Signalement envoyé. Le support te contacte rapidement.';
+
+  @override
+  String get problemeEnCours =>
+      'Problème signalé : le support DROPP te contacte.';
+
+  @override
+  String get problemeImpossible =>
+      'Signalement impossible : déjà en cours, ou délai dépassé. Contacte le support.';
+
+  @override
+  String get venteEtiquettesTitre => 'Étiquettes à coller';
+
+  @override
+  String get venteEtiquettesTexte =>
+      'Colle chaque étiquette sur l\'article correspondant (imprimée, ou code recopié lisiblement). Le livreur la scanne à la collecte.';
+
+  @override
+  String get vendeurStoryLierProduit => 'Lier un produit (facultatif)';
+
+  @override
+  String get storyVoirProduit => 'Voir le produit';
+
+  @override
+  String get livreurEnService => 'En service';
+
+  @override
+  String get livreurHorsService => 'Hors service';
+
+  @override
+  String get livreurServiceAide =>
+      'Active-le quand tu es prêt à recevoir des missions.';
+
+  @override
+  String argentVerse(String prix) {
+    return 'Versé : $prix';
+  }
+
+  @override
+  String get argentStatutVerse => 'Versé sur ton Mobile Money';
 }

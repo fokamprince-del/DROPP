@@ -17,11 +17,15 @@ import '../../../shared/theme/rayons.dart';
 import '../../../shared/theme/typographie.dart';
 import '../../../shared/widgets/etat_vide.dart';
 import '../../../shared/widgets/liste_paginee.dart';
+import '../../../shared/widgets/message_temporaire.dart';
 import '../../../shared/widgets/messages_erreurs.dart';
 import '../../../shared/widgets/squelette.dart';
 import '../../../shared/widgets/vue_erreur.dart';
 import '../../../utils/format.dart';
 import '../data/commandes.dart';
+import 'libelles_livraison.dart';
+import 'page_finaliser_commande.dart';
+import 'suivi_livraison.dart';
 
 final commandeProvider = FutureProvider.autoDispose.family<Commande, String>(
   (ref, id) => ref.watch(commandesRepositoryProvider).obtenir(id),
@@ -186,9 +190,56 @@ class PageCommande extends ConsumerStatefulWidget {
   ConsumerState<PageCommande> createState() => _PageCommandeState();
 }
 
-class _PageCommandeState extends ConsumerState<PageCommande> {
+class _PageCommandeState extends ConsumerState<PageCommande>
+    with WidgetsBindingObserver {
+  static const _intervalleSuivi = Duration(seconds: 20);
+  static const _statutsSuivis = {
+    StatutCommande.nouvelle,
+    StatutCommande.enCours,
+    StatutCommande.expediee,
+  };
+
+  Timer? _suivi;
   Commande? _apresAnnulation;
   bool _annulation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _demarrerSuivi();
+  }
+
+  @override
+  void dispose() {
+    _suivi?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Pas de requêtes quand l'app est en arrière-plan (données mobiles).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _actualiser();
+      _demarrerSuivi();
+    } else {
+      _suivi?.cancel();
+    }
+  }
+
+  void _demarrerSuivi() {
+    _suivi?.cancel();
+    _suivi = Timer.periodic(_intervalleSuivi, (_) => _actualiser());
+  }
+
+  /// Relit une commande en cours : chaque scan du livreur apparaît tout seul.
+  void _actualiser() {
+    final statut = ref.read(commandeProvider(widget.id)).value?.statut;
+    if (_statutsSuivis.contains(statut)) {
+      ref.invalidate(commandeProvider(widget.id));
+    }
+  }
 
   Future<void> _annuler() async {
     final l10n = context.l10n;
@@ -320,7 +371,7 @@ class _Detail extends StatelessWidget {
         ),
         if (c.statut == StatutCommande.enAttentePaiement) ...[
           const SizedBox(height: Espacements.m),
-          _Minuteur(echeance: c.echeancePaiement, surFin: surExpiree),
+          MinuteurPaiement(echeance: c.echeancePaiement, surFin: surExpiree),
           const SizedBox(height: Espacements.s),
           Container(
             padding: const EdgeInsets.all(Espacements.m),
@@ -335,12 +386,56 @@ class _Detail extends StatelessWidget {
                 const SizedBox(width: Espacements.s),
                 Expanded(
                   child: Text(
-                    l10n.commandePaiementBientot,
+                    l10n.commandeAPayer,
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: Espacements.s),
+          FilledButton(
+            onPressed: () =>
+                unawaited(context.push<void>(Routes.paiementCommande(c.id))),
+            child: Text(l10n.commandePayerMaintenant),
+          ),
+        ],
+        if (c.livraison case final suivi?) ...[
+          const SizedBox(height: Espacements.l),
+          CarteSuiviLivraison(suivi: suivi),
+        ],
+        if (c.adresse case final a?) ...[
+          const SizedBox(height: Espacements.l),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FaIcon(IconesDropp.location, size: 18, color: schema.primary),
+              const SizedBox(width: Espacements.s),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      [?a.quartier, a.ville].join(', '),
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    Text(a.lieu, style: theme.textTheme.bodySmall),
+                    if (a.indications case final i? when i.isNotEmpty)
+                      Text(
+                        i,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: schema.onSurfaceVariant,
+                        ),
+                      ),
+                    if (c.creneau case final cr?)
+                      Text(
+                        libelleCreneau(l10n, cr),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: Espacements.l),
@@ -355,16 +450,24 @@ class _Detail extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                InkWell(
-                  onTap: () => unawaited(
-                    context.push<void>(Routes.boutique(sc.boutiqueId)),
-                  ),
-                  child: Text(
-                    sc.boutiqueNom ?? '—',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => unawaited(
+                          context.push<void>(Routes.boutique(sc.boutiqueId)),
+                        ),
+                        child: Text(
+                          sc.boutiqueNom ?? '—',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (c.sousCommandes.length > 1 && sc.statut != c.statut)
+                      PastilleStatut(statut: sc.statut),
+                  ],
                 ),
                 const SizedBox(height: Espacements.s),
                 for (final l in sc.lignes)
@@ -388,6 +491,17 @@ class _Detail extends StatelessWidget {
                                     color: schema.onSurfaceVariant,
                                   ),
                                 ),
+                              if (l.etiquette case final e?
+                                  when sc.statut != StatutCommande.annulee)
+                                Text(
+                                  libelleEtatArticle(l10n, e.etat),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: e.etat == EtatArticle.remis
+                                        ? context.couleursMetier.succes
+                                        : schema.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -396,6 +510,67 @@ class _Detail extends StatelessWidget {
                           style: theme.textTheme.labelLarge,
                         ),
                       ],
+                    ),
+                  ),
+                if (sc.fraisLivraison > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.panierLivraison,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          formaterPrix(sc.fraisLivraison),
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                if (sc.motifRefus case final m?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Espacements.s),
+                    child: Text(
+                      l10n.commandeRefusee(m),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.couleursMetier.erreur,
+                      ),
+                    ),
+                  ),
+                if (sc.problemeSignale)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Espacements.s),
+                    child: Text(
+                      l10n.problemeEnCours,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.couleursMetier.attente,
+                      ),
+                    ),
+                  )
+                else if (sc.problemeSignalable)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () async {
+                        final envoye = await ouvrirSignalement(
+                          context,
+                          commandeId: c.id,
+                          sousCommande: sc,
+                        );
+                        if (envoye && context.mounted) {
+                          afficherMessageTemporaire(
+                            context,
+                            l10n.problemeEnvoye,
+                          );
+                          surExpiree();
+                        }
+                      },
+                      icon: const FaIcon(IconesDropp.flag, size: 14),
+                      label: Text(l10n.problemeSignaler),
                     ),
                   ),
               ],
@@ -423,12 +598,13 @@ class _Detail extends StatelessWidget {
             ),
           ],
         ),
-        Text(
-          l10n.panierLivraisonPlusTard,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: schema.onSurfaceVariant,
+        if (c.fraisLivraison > 0)
+          Text(
+            l10n.commandeDontLivraison(formaterPrix(c.fraisLivraison)),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: schema.onSurfaceVariant,
+            ),
           ),
-        ),
         if (c.annulable) ...[
           const SizedBox(height: Espacements.xl),
           OutlinedButton(
@@ -446,17 +622,21 @@ class _Detail extends StatelessWidget {
 
 /// Temps restant pour payer ; à zéro, relit la commande (annulée par le
 /// serveur).
-class _Minuteur extends StatefulWidget {
-  const _Minuteur({required this.echeance, required this.surFin});
+class MinuteurPaiement extends StatefulWidget {
+  const MinuteurPaiement({
+    super.key,
+    required this.echeance,
+    required this.surFin,
+  });
 
   final DateTime echeance;
   final VoidCallback surFin;
 
   @override
-  State<_Minuteur> createState() => _MinuteurState();
+  State<MinuteurPaiement> createState() => _MinuteurPaiementState();
 }
 
-class _MinuteurState extends State<_Minuteur> {
+class _MinuteurPaiementState extends State<MinuteurPaiement> {
   Timer? _minuteur;
   late Duration _restant = _calculer();
   bool _finSignalee = false;

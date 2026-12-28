@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/l10n/contexte_l10n.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../shared/theme/couleurs.dart';
 import '../../../../shared/theme/espacements.dart';
 import '../../../../shared/theme/icons.dart';
@@ -256,6 +257,14 @@ class _VueGroupeState extends State<_VueGroupe>
     unawaited(_video?.pause());
   }
 
+  Future<void> _voirProduit(String produitId) async {
+    _maintenu = true;
+    _suspendre();
+    await context.push<void>(Routes.produit(produitId));
+    _maintenu = false;
+    if (mounted && _pret && widget.actif) _jouer();
+  }
+
   void _suivante() {
     if (_index + 1 < widget.groupe.stories.length) {
       _index++;
@@ -408,6 +417,20 @@ class _VueGroupeState extends State<_VueGroupe>
                 ),
               ),
             ),
+            if (story.produitId case final produitId?)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Espacements.l),
+                    child: FilledButton.icon(
+                      onPressed: () => unawaited(_voirProduit(produitId)),
+                      icon: const FaIcon(IconesDropp.promotion, size: 16),
+                      label: Text(l10n.storyVoirProduit),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

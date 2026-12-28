@@ -17,5 +17,8 @@ extension LibelleErreurChamp on ErreurChamp {
       l10n.erreurExpirationAvantDelivrance,
     ErreurChamp.carteExpiree => l10n.erreurCarteExpiree,
     ErreurChamp.naissanceIncoherente => l10n.erreurNaissanceIncoherente,
+    ErreurChamp.nomTropCourt => l10n.erreurNomTropCourt,
+    ErreurChamp.descriptionTropCourte => l10n.erreurDescriptionTropCourte,
+    ErreurChamp.montantInvalide => l10n.erreurMontantInvalide,
   };
 }

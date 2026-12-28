@@ -49,6 +49,10 @@ String? redirection(
           commencePar(chemin, prefixesDevenirVendeur)) {
         return Routes.espaceVendeur;
       }
+      if (!utilisateur.estLivreurActif &&
+          commencePar(chemin, prefixesLivreur)) {
+        return Routes.profil;
+      }
       return null;
   }
 }

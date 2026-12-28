@@ -19,6 +19,8 @@ import { StoriesModule } from './modules/stories/stories.module.js';
 import { InteractionsModule } from './modules/interactions/interactions.module.js';
 import { PanierModule } from './modules/panier/panier.module.js';
 import { CommandesModule } from './modules/commandes/commandes.module.js';
+import { LivraisonModule } from './modules/livraison/livraison.module.js';
+import { PaiementsModule } from './modules/paiements/paiements.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { REDIS_CLIENT } from './infrastructure/redis/redis.provider.js';
 import { RevocationModule } from './infrastructure/revocation/revocation.module.js';
@@ -84,6 +86,8 @@ import { ParametresModule } from './modules/parametres/parametres.module.js';
     InteractionsModule,
     PanierModule,
     CommandesModule,
+    LivraisonModule,
+    PaiementsModule,
     MessagerieModule,
     SignalementsModule,
     AvisModule,

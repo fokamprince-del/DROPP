@@ -8,18 +8,46 @@ export type DefinitionParametre = {
 
 export const PARAMETRES = {
   'commission.taux_defaut': {
-    description: 'Commission DROPP appliquée aux vendeurs sans taux personnalisé (0,10 = 10 %).',
+    description: 'Commission DROPP appliquée aux vendeurs sans taux personnalisé (0,08 = 8 %).',
     type: 'taux',
     min: 0,
     max: 0.5,
-    defaut: 0.1, // PLACEHOLDER à valider
+    defaut: 0.08, // roadmap V1
   },
   'sequestre.delai_liberation_jours': {
     description: 'Jours entre la livraison et la libération du séquestre au vendeur.',
     type: 'entier',
     min: 0,
     max: 60,
-    defaut: 7, // PLACEHOLDER à valider
+    defaut: 2, // roadmap V1 : 48 h après la remise sans litige
+  },
+  'livraison.frais_base': {
+    description: 'Frais de livraison de base par boutique, en FCFA (hors supplément de zone).',
+    type: 'entier',
+    min: 0,
+    max: 20_000,
+    defaut: 1_000,
+  },
+  'livraison.frais_par_article': {
+    description: 'Supplément de livraison par article au-delà du premier, par boutique, en FCFA.',
+    type: 'entier',
+    min: 0,
+    max: 5_000,
+    defaut: 250,
+  },
+  'livraison.part_livreur': {
+    description: 'Part des frais de livraison reversée au livreur (0,75 = 75 %).',
+    type: 'taux',
+    min: 0,
+    max: 1,
+    defaut: 0.75, // roadmap V1
+  },
+  'commande.delai_confirmation_heures': {
+    description: 'Heures laissées au vendeur pour confirmer une commande payée, avant refus automatique et remboursement.',
+    type: 'entier',
+    min: 1,
+    max: 72,
+    defaut: 24,
   },
   'stock.duree_reservation_minutes': {
     description: 'Durée de réservation du stock pendant le paiement.',

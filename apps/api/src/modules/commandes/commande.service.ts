@@ -15,11 +15,22 @@ import {
   type JobExpirationPassage,
 } from '@dropp/contrats';
 
-import { Prisma, type StatutCommande } from '@dropp/database';
+import { Prisma, type StatutCommande, type StatutLitige } from '@dropp/database';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 import { NotificateurService } from '../notifications/notificateur.service.js';
 import { BOUTIQUE_VISIBLE } from '../shops/boutique-visible.js';
 import { CommissionService } from '../parametres/commission.service.js';
+import {
+  enregistrerOperation,
+  operationAnnulationVente,
+  operationLiberation,
+  operationPaiement,
+} from '../comptabilite/ecritures.js';
+import { ParametresService } from '../parametres/parametres.service.js';
+import { FraisLivraisonService, fraisBoutique, type Bareme } from '../livraison/frais-livraison.service.js';
+import { preparerLivraison } from '../livraison/missions/etiquettes.js';
+import { MissionsService } from '../livraison/missions/missions.service.js';
+import type { PasserCommandeDto } from './dto/commande.dto.js';
 
 const ligneSelect = {
   id: true,
@@ -28,23 +39,42 @@ const ligneSelect = {
   quantite: true,
   prixUnitaire: true,
   varianteSnapshot: true,
+  // Étiquette QR (code à coller par le vendeur) et avancement de l'article.
+  etiquette: { select: { code: true, statut: true } },
 } as const;
+
+/** Un litige ouvert suspend la libération de l'argent de la vente. */
+const LITIGES_OUVERTS: StatutLitige[] = ['OUVERT', 'EN_ARBITRAGE'];
 
 const commandeSelect = {
   id: true,
   statut: true,
   montantTotal: true,
+  fraisLivraison: true,
+  creneauLivraison: true,
   devise: true,
   dateCreation: true,
+  passageCommandeId: true,
+  zoneLivraison: { select: { id: true, nom: true, ville: true } },
+  adresseLivraison: { select: { ville: true, quartier: true, lieu: true, indications: true } },
   sousCommandes: {
     select: {
       id: true,
       vendeurId: true,
       statut: true,
       sousTotal: true,
+      fraisLivraison: true,
       montantTotal: true,
+      dateLimiteConfirmation: true,
+      dateConfirmation: true,
+      motifRefus: true,
       vendeur: { select: { boutique: { select: { nom: true } } } },
       lignes: { select: ligneSelect },
+      litiges: {
+        where: { statut: { in: LITIGES_OUVERTS } },
+        select: { id: true, statut: true, dateCreation: true },
+        take: 1,
+      },
     },
   },
 } as const;
@@ -53,11 +83,21 @@ const commandeSelect = {
 const MARGE_BALAYAGE_MS = 5 * 60_000;
 const LOT_BALAYAGE = 100;
 
-/** Paiement et livraison : à brancher (prestataires en cours de sélection). */
-const ETAT_EN_ATTENTE = {
-  paiement: { statut: 'NON_CONFIGURE' },
-  livraison: { statut: 'A_DEFINIR' },
-} as const;
+/** Dernier paiement d'une commande, tel que l'app l'affiche. */
+const paiementSelect = {
+  id: true,
+  statut: true,
+  moyenPaiement: true,
+  telephone: true,
+  montant: true,
+  dateCreation: true,
+  dateConfirmation: true,
+  tentatives: {
+    orderBy: { dateCreation: 'desc' as const },
+    take: 1,
+    select: { urlPaiement: true },
+  },
+} satisfies Prisma.PaiementSelect;
 
 @Injectable()
 export class CommandeService {
@@ -70,13 +110,22 @@ export class CommandeService {
     private readonly commission: CommissionService,
     @InjectQueue(QUEUE_COMMANDE) private readonly queue: Queue,
     private readonly config: ConfigService,
+    private readonly parametres: ParametresService,
+    private readonly fraisLivraison: FraisLivraisonService,
+    private readonly missions: MissionsService,
   ) {
     this.delaiPaiementMs =
       config.getOrThrow<number>('commande.delaiPaiementMinutes') * 60_000;
   }
 
-  async passer(utilisateurId: string) {
-    const commande = await this.creerCommande(utilisateurId);
+  /** Délai de paiement en minutes (échéance affichée par l'app). */
+  get delaiPaiementMinutes(): number {
+    return this.delaiPaiementMs / 60_000;
+  }
+
+  async passer(utilisateurId: string, dto: PasserCommandeDto) {
+    const bareme = await this.fraisLivraison.bareme(dto.zoneId);
+    const commande = await this.creerCommande(utilisateurId, dto, bareme);
 
     // Sans paiement dans le délai : annulation et stock rendu (voir expirer()).
     // jobId déterministe : le module paiement pourra retirer le job une fois payé.
@@ -212,7 +261,11 @@ export class CommandeService {
     });
   }
 
-  private async creerCommande(utilisateurId: string) {
+  private async creerCommande(utilisateurId: string, dto: PasserCommandeDto, bareme: Bareme) {
+    const zone = await this.prisma.zoneLivraison.findUniqueOrThrow({
+      where: { id: dto.zoneId },
+      select: { nom: true, ville: true },
+    });
     return this.prisma.$transaction(async (tx) => {
       const panier = await tx.panier.findFirst({
         where: { utilisateurId, statut: 'ACTIF' },
@@ -312,11 +365,24 @@ export class CommandeService {
         throw new BadRequestException('Montant de commande invalide.');
       }
 
+      // Frais par boutique : chaque boutique est collectée séparément.
+      const fraisParVendeur = new Map(
+        [...groupes].map(([vendeurId, g]) => [
+          vendeurId,
+          fraisBoutique(bareme, g.articles.reduce((n, a) => n + a.quantite, 0)),
+        ]),
+      );
+      const fraisTotal = [...fraisParVendeur.values()].reduce(
+        (t, f) => t.add(f),
+        new Prisma.Decimal(0),
+      );
+      const totalAPayer = total.add(fraisTotal);
+
       const passage = await tx.passageCommande.create({
         data: {
           utilisateurId,
           panierId: panier.id,
-          montantTotal: total,
+          montantTotal: totalAPayer,
           devise: 'XAF',
         },
       });
@@ -324,8 +390,19 @@ export class CommandeService {
         data: {
           passageCommandeId: passage.id,
           utilisateurId,
-          montantTotal: total,
+          montantTotal: totalAPayer,
+          fraisLivraison: fraisTotal,
+          zoneLivraisonId: dto.zoneId,
+          creneauLivraison: dto.creneau,
           devise: 'XAF',
+          adresseLivraison: {
+            create: {
+              ville: zone.ville,
+              quartier: zone.nom,
+              lieu: dto.adresse.lieu,
+              indications: dto.adresse.indications || null,
+            },
+          },
         },
       });
 
@@ -334,15 +411,17 @@ export class CommandeService {
         const sousTotal = montant(articles);
         const taux = await this.commission.tauxPour(groupe.commission);
         const { tauxCommission, montantCommission, montantNetVendeur } = this.commission.calculer(sousTotal, taux);
+        const frais = fraisParVendeur.get(vendeurId)!;
         const sousCommande = await tx.sousCommande.create({
           data: {
             commandeId: commande.id,
             vendeurId,
             sousTotal,
+            fraisLivraison: frais,
             tauxCommission,
             montantCommission,
             montantNetVendeur,
-            montantTotal: sousTotal,
+            montantTotal: sousTotal.add(frais),
             devise: 'XAF',
           },
         });
@@ -417,24 +496,134 @@ export class CommandeService {
     };
   }
 
+  /** Détail avec le dernier paiement et l'échéance de paiement. */
   async obtenir(utilisateurId: string, id: string) {
     const commande = await this.prisma.commande.findFirst({
       where: { id, utilisateurId },
       select: commandeSelect,
     });
     if (!commande) throw new NotFoundException('Commande introuvable.');
-    return { ...this.presenter(commande), ...ETAT_EN_ATTENTE };
+    const paiement = await this.prisma.paiement.findFirst({
+      where: { passageCommandeId: commande.passageCommandeId },
+      orderBy: { dateCreation: 'desc' },
+      select: paiementSelect,
+    });
+    return {
+      ...this.presenter(commande),
+      echeancePaiement: new Date(commande.dateCreation.getTime() + this.delaiPaiementMs),
+      paiement: paiement && this.presenterPaiement(paiement),
+      livraison: await this.missions.suivi(commande.id),
+    };
   }
 
-  // ── Côté vendeur (lecture seule tant que paiement et livraison manquent) ──
+  // ── Paiement reçu ─────────────────────────────────────────────────────────
 
+  /**
+   * Appelé par le module paiement quand un paiement aboutit. Atomique et
+   * idempotent : la commande passe une seule fois de EN_ATTENTE_PAIEMENT à
+   * NOUVELLE, le stock réservé devient définitif, l'argent de chaque vendeur
+   * est mis en séquestre et le vendeur a un délai pour confirmer.
+   *
+   * Renvoie `false` si la commande n'attendait plus de paiement (déjà payée,
+   * ou annulée : le paiement doit alors être remboursé par le support).
+   */
+  async marquerPayee(passageCommandeId: string, paiementId: string): Promise<boolean> {
+    const heures = await this.parametres.lire('commande.delai_confirmation_heures');
+    const limite = new Date(Date.now() + heures * 3_600_000);
+
+    const commande = await this.prisma.$transaction(async (tx) => {
+      const commande = await tx.commande.findUnique({
+        where: { passageCommandeId },
+        select: { id: true, utilisateurId: true, montantTotal: true },
+      });
+      if (!commande) return null;
+
+      const { count } = await tx.commande.updateMany({
+        where: { id: commande.id, statut: 'EN_ATTENTE_PAIEMENT' },
+        data: { statut: 'NOUVELLE' },
+      });
+      if (count === 0) return null;
+
+      await tx.sousCommande.updateMany({
+        where: { commandeId: commande.id },
+        data: { statut: 'NOUVELLE', dateLimiteConfirmation: limite },
+      });
+      await tx.passageCommande.update({
+        where: { id: passageCommandeId },
+        data: { statut: 'COMPLETE' },
+      });
+      // Le stock a déjà été décrémenté à la commande : la réservation tombe.
+      await tx.reservationStock.deleteMany({ where: { passageCommandeId } });
+      await tx.allocationPaiement.create({
+        data: { paiementId, commandeId: commande.id, montant: commande.montantTotal },
+      });
+
+      const sousCommandes = await tx.sousCommande.findMany({
+        where: { commandeId: commande.id },
+        select: {
+          id: true,
+          vendeurId: true,
+          montantNetVendeur: true,
+          montantCommission: true,
+          fraisLivraison: true,
+        },
+      });
+      for (const sc of sousCommandes) {
+        await tx.sequestre.create({
+          data: { sousCommandeId: sc.id, montant: sc.montantNetVendeur, statut: 'BLOQUE' },
+        });
+      }
+      await enregistrerOperation(
+        tx,
+        operationPaiement(
+          commande.id,
+          paiementId,
+          sousCommandes.map((sc) => ({
+            net: Number(sc.montantNetVendeur),
+            commission: Number(sc.montantCommission),
+            frais: Number(sc.fraisLivraison),
+          })),
+        ),
+      );
+      return { ...commande, sousCommandes };
+    });
+
+    if (!commande) return false;
+
+    await this.queue.remove(`expiration-${passageCommandeId}`).catch(() => undefined);
+    void this.notificateur.notifier({
+      utilisateurId: commande.utilisateurId,
+      type: 'COMMANDE',
+      titre: 'Paiement reçu',
+      contenu: 'Ta commande est confirmée. Les vendeurs préparent tes articles.',
+      donnees: { commandeId: commande.id },
+    });
+    for (const sc of commande.sousCommandes) {
+      void this.notificateur.notifier({
+        utilisateurId: sc.vendeurId,
+        type: 'COMMANDE',
+        titre: 'Nouvelle commande à confirmer',
+        contenu: `Une commande payée t'attend. Confirme-la avant ${heures} h.`,
+        donnees: { sousCommandeId: sc.id },
+      });
+    }
+    return true;
+  }
+
+  // ── Côté vendeur ──────────────────────────────────────────────────────────
+
+  /** Ventes payées de la boutique (les commandes non payées n'apparaissent pas). */
   async listerVentes(
     vendeurId: string,
     page: number,
     limite: number,
     statut?: StatutCommande,
   ) {
-    const where = { vendeurId, ...(statut && { statut }) };
+    const where = {
+      vendeurId,
+      commande: { statut: { not: 'EN_ATTENTE_PAIEMENT' as const } },
+      ...(statut && { statut }),
+    } satisfies Prisma.SousCommandeWhereInput;
     const [ventes, total] = await this.prisma.$transaction([
       this.prisma.sousCommande.findMany({
         where,
@@ -453,11 +642,273 @@ export class CommandeService {
 
   async obtenirVente(vendeurId: string, sousCommandeId: string) {
     const vente = await this.prisma.sousCommande.findFirst({
-      where: { id: sousCommandeId, vendeurId },
+      where: {
+        id: sousCommandeId,
+        vendeurId,
+        commande: { statut: { not: 'EN_ATTENTE_PAIEMENT' } },
+      },
       select: this.venteSelect,
     });
     if (!vente) throw new NotFoundException('Commande introuvable.');
-    return { ...this.presenterVente(vente), ...ETAT_EN_ATTENTE };
+    return this.presenterVente(vente);
+  }
+
+  /** Le vendeur accepte la commande payée : il prépare les articles. */
+  async confirmerVente(vendeurId: string, sousCommandeId: string) {
+    const vente = await this.prisma.sousCommande.findFirst({
+      where: { id: sousCommandeId, vendeurId },
+      select: { commandeId: true, dateLimiteConfirmation: true, commande: { select: { utilisateurId: true } } },
+    });
+    if (!vente) throw new NotFoundException('Commande introuvable.');
+    if (vente.dateLimiteConfirmation && vente.dateLimiteConfirmation < new Date()) {
+      throw new ConflictException('Le délai de confirmation est dépassé.');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.sousCommande.updateMany({
+        where: { id: sousCommandeId, statut: 'NOUVELLE' },
+        data: { statut: 'EN_COURS', dateConfirmation: new Date() },
+      });
+      if (count === 0) {
+        throw new ConflictException('Cette commande a déjà été traitée.');
+      }
+      // Mission de la commande et étiquettes QR des articles de cette vente.
+      await preparerLivraison(tx, vente.commandeId, sousCommandeId);
+      // La commande passe EN_COURS dès qu'il ne reste plus de vente à confirmer.
+      const enAttente = await tx.sousCommande.count({
+        where: { commandeId: vente.commandeId, statut: 'NOUVELLE' },
+      });
+      if (enAttente === 0) {
+        await tx.commande.updateMany({
+          where: { id: vente.commandeId, statut: 'NOUVELLE' },
+          data: { statut: 'EN_COURS' },
+        });
+      }
+    });
+
+    void this.notificateur.notifier({
+      utilisateurId: vente.commande.utilisateurId,
+      type: 'COMMANDE',
+      titre: 'Commande confirmée par le vendeur',
+      contenu: 'Le vendeur prépare tes articles pour la collecte.',
+      donnees: { commandeId: vente.commandeId },
+    });
+    return this.obtenirVente(vendeurId, sousCommandeId);
+  }
+
+  /** Le vendeur refuse : stock rendu, client remboursé de cette partie. */
+  async refuserVente(vendeurId: string, sousCommandeId: string, motif: string) {
+    const vente = await this.prisma.sousCommande.findFirst({
+      where: { id: sousCommandeId, vendeurId },
+      select: { id: true },
+    });
+    if (!vente) throw new NotFoundException('Commande introuvable.');
+    const refusee = await this.annulerVente(sousCommandeId, motif);
+    if (!refusee) throw new ConflictException('Cette commande a déjà été traitée.');
+    return this.obtenirVente(vendeurId, sousCommandeId);
+  }
+
+  /**
+   * Libère l'argent des ventes livrées dont le délai de séquestre est passé,
+   * sans litige ouvert. Le versement au vendeur suit (lots admin en V1).
+   */
+  async libererSequestresEchus(): Promise<number> {
+    const echus = await this.prisma.sequestre.findMany({
+      where: {
+        statut: 'BLOQUE',
+        dateLiberationPrevue: { lte: new Date() },
+        sousCommande: {
+          statut: 'LIVREE',
+          litiges: { none: { statut: { in: LITIGES_OUVERTS } } },
+        },
+      },
+      select: { id: true, montant: true, sousCommande: { select: { id: true, vendeurId: true, montantCommission: true } } },
+      take: LOT_BALAYAGE,
+    });
+    let liberes = 0;
+    for (const s of echus) {
+      const libere = await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.sequestre.updateMany({
+          where: { id: s.id, statut: 'BLOQUE' },
+          data: { statut: 'LIBERE', dateLiberation: new Date() },
+        });
+        if (count === 0) return false;
+        await enregistrerOperation(
+          tx,
+          operationLiberation(
+            s.sousCommande.id,
+            Number(s.montant),
+            Number(s.sousCommande.montantCommission),
+          ),
+        );
+        return true;
+      });
+      if (!libere) continue;
+      liberes++;
+      void this.notificateur.notifier({
+        utilisateurId: s.sousCommande.vendeurId,
+        type: 'COMMANDE',
+        titre: 'Argent disponible',
+        contenu: `${Number(s.montant)} FCFA d'une vente livrée sont maintenant disponibles.`,
+        donnees: { sousCommandeId: s.sousCommande.id },
+      });
+    }
+    return liberes;
+  }
+
+  /** Filet du balayage : refuse les ventes non confirmées dans le délai. */
+  async refuserConfirmationsEnRetard(): Promise<number> {
+    const enRetard = await this.prisma.sousCommande.findMany({
+      where: { statut: 'NOUVELLE', dateLimiteConfirmation: { lt: new Date() } },
+      select: { id: true },
+      take: LOT_BALAYAGE,
+    });
+    for (const { id } of enRetard) {
+      await this.annulerVente(id, 'Non confirmée par le vendeur dans le délai.').catch(
+        (e: unknown) => this.logger.error(`Refus automatique ${id} : ${String(e)}`),
+      );
+    }
+    return enRetard.length;
+  }
+
+  /**
+   * Annule une vente payée encore NOUVELLE : stock rendu, séquestre marqué
+   * remboursé et remboursement du client (articles + frais de livraison de
+   * cette boutique) enregistré pour exécution. Renvoie `false` si la vente
+   * n'était plus NOUVELLE.
+   */
+  private async annulerVente(sousCommandeId: string, motif: string): Promise<boolean> {
+    const resultat = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.sousCommande.updateMany({
+        where: { id: sousCommandeId, statut: 'NOUVELLE' },
+        data: { statut: 'ANNULEE', motifRefus: motif },
+      });
+      if (count === 0) return null;
+
+      const vente = await tx.sousCommande.findUniqueOrThrow({
+        where: { id: sousCommandeId },
+        select: {
+          commandeId: true,
+          montantTotal: true,
+          montantNetVendeur: true,
+          montantCommission: true,
+          fraisLivraison: true,
+          commande: { select: { utilisateurId: true } },
+          lignes: { select: { varianteProduitId: true, quantite: true } },
+        },
+      });
+      for (const l of vente.lignes) {
+        if (!l.varianteProduitId) continue;
+        await tx.varianteProduit.updateMany({
+          where: { id: l.varianteProduitId },
+          data: { stockDisponible: { increment: l.quantite } },
+        });
+      }
+      await tx.sequestre.updateMany({
+        where: { sousCommandeId, statut: 'BLOQUE' },
+        data: { statut: 'REMBOURSE', motif },
+      });
+      await tx.remboursement.create({
+        data: { sousCommandeId, montant: vente.montantTotal, type: 'TOTAL' },
+      });
+      await enregistrerOperation(
+        tx,
+        operationAnnulationVente(sousCommandeId, {
+          net: Number(vente.montantNetVendeur),
+          commission: Number(vente.montantCommission),
+          frais: Number(vente.fraisLivraison),
+        }),
+      );
+      const restantes = await tx.sousCommande.count({
+        where: { commandeId: vente.commandeId, statut: { not: 'ANNULEE' } },
+      });
+      if (restantes === 0) {
+        await tx.commande.update({
+          where: { id: vente.commandeId },
+          data: { statut: 'ANNULEE' },
+        });
+      } else {
+        // Les autres boutiques ont peut-être toutes confirmé.
+        const nouvelles = await tx.sousCommande.count({
+          where: { commandeId: vente.commandeId, statut: 'NOUVELLE' },
+        });
+        if (nouvelles === 0) {
+          await tx.commande.updateMany({
+            where: { id: vente.commandeId, statut: 'NOUVELLE' },
+            data: { statut: 'EN_COURS' },
+          });
+        }
+      }
+      return vente;
+    });
+    if (!resultat) return false;
+
+    void this.notificateur.notifier({
+      utilisateurId: resultat.commande.utilisateurId,
+      type: 'COMMANDE',
+      titre: 'Une boutique n’a pas pu honorer ta commande',
+      contenu: `Tu seras remboursé de ${Number(resultat.montantTotal)} FCFA sur ton compte Mobile Money.`,
+      donnees: { commandeId: resultat.commandeId },
+    });
+    return true;
+  }
+
+  /**
+   * « Mon argent » (lecture) : montants en séquestre, libérés et remboursés,
+   * net de la commission, avec les 50 derniers mouvements.
+   */
+  async argentVendeur(vendeurId: string) {
+    const sequestres = await this.prisma.sequestre.findMany({
+      where: { sousCommande: { vendeurId } },
+      orderBy: { dateBlocage: 'desc' },
+      select: {
+        montant: true,
+        statut: true,
+        dateBlocage: true,
+        dateLiberation: true,
+        dateLiberationPrevue: true,
+        versements: { where: { statut: 'EFFECTUE' }, select: { dateExecution: true } },
+        sousCommande: {
+          select: {
+            id: true,
+            commandeId: true,
+            sousTotal: true,
+            montantCommission: true,
+            statut: true,
+          },
+        },
+      },
+    });
+    const somme = (statut: string) =>
+      sequestres
+        .filter((s) => s.statut === statut)
+        .reduce((t, s) => t + Number(s.montant), 0);
+    const verse = sequestres
+      .filter((s) => s.versements.length > 0)
+      .reduce((t, s) => t + Number(s.montant), 0);
+    return {
+      devise: 'XAF',
+      enSequestre: somme('BLOQUE'),
+      // Libéré et pas encore versé sur le compte Mobile Money.
+      libere: somme('LIBERE') - verse,
+      verse,
+      rembourse: somme('REMBOURSE'),
+      commissionTotale: sequestres
+        .filter((s) => s.statut !== 'REMBOURSE')
+        .reduce((t, s) => t + Number(s.sousCommande.montantCommission), 0),
+      mouvements: sequestres.slice(0, 50).map((s) => ({
+        sousCommandeId: s.sousCommande.id,
+        commandeId: s.sousCommande.commandeId,
+        statut: s.statut,
+        statutVente: s.sousCommande.statut,
+        montantNet: Number(s.montant),
+        sousTotal: Number(s.sousCommande.sousTotal),
+        commission: Number(s.sousCommande.montantCommission),
+        date: s.dateBlocage,
+        dateLiberation: s.dateLiberation ?? s.dateLiberationPrevue,
+        dateVersement: s.versements[0]?.dateExecution ?? null,
+      })),
+    };
   }
 
   private readonly venteSelect = {
@@ -465,12 +916,21 @@ export class CommandeService {
     commandeId: true,
     statut: true,
     sousTotal: true,
+    fraisLivraison: true,
     montantTotal: true,
+    tauxCommission: true,
+    montantCommission: true,
+    montantNetVendeur: true,
     devise: true,
     dateCreation: true,
+    dateLimiteConfirmation: true,
+    dateConfirmation: true,
+    motifRefus: true,
     commande: {
       select: {
+        creneauLivraison: true,
         utilisateur: { select: { id: true, prenom: true, nom: true, pseudo: true } },
+        adresseLivraison: { select: { ville: true, quartier: true } },
       },
     },
     lignes: { select: ligneSelect },
@@ -483,22 +943,42 @@ export class CommandeService {
     return {
       ...vente,
       sousTotal: Number(vente.sousTotal),
+      fraisLivraison: Number(vente.fraisLivraison),
       montantTotal: Number(vente.montantTotal),
+      tauxCommission: Number(vente.tauxCommission),
+      montantCommission: Number(vente.montantCommission),
+      montantNetVendeur: Number(vente.montantNetVendeur),
       client: commande.utilisateur,
+      creneauLivraison: commande.creneauLivraison,
+      // Le quartier suffit au vendeur : la remise se fait par le livreur.
+      quartier: commande.adresseLivraison?.quartier ?? null,
       lignes: vente.lignes.map((l) => ({ ...l, prixUnitaire: Number(l.prixUnitaire) })),
+    };
+  }
+
+  private presenterPaiement(p: Prisma.PaiementGetPayload<{ select: typeof paiementSelect }>) {
+    const { tentatives, ...paiement } = p;
+    return {
+      ...paiement,
+      montant: Number(paiement.montant),
+      urlPaiement: tentatives[0]?.urlPaiement ?? null,
     };
   }
 
   private presenter(
     c: Prisma.CommandeGetPayload<{ select: typeof commandeSelect }>,
   ) {
+    const { passageCommandeId: _passage, ...commande } = c;
     return {
-      ...c,
+      ...commande,
       montantTotal: Number(c.montantTotal),
-      sousCommandes: c.sousCommandes.map(({ vendeur, ...sc }) => ({
+      fraisLivraison: Number(c.fraisLivraison),
+      sousCommandes: c.sousCommandes.map(({ vendeur, litiges, ...sc }) => ({
         ...sc,
+        probleme: litiges[0] ?? null,
         boutiqueNom: vendeur.boutique?.nom ?? null,
         sousTotal: Number(sc.sousTotal),
+        fraisLivraison: Number(sc.fraisLivraison),
         montantTotal: Number(sc.montantTotal),
         lignes: sc.lignes.map((l) => ({ ...l, prixUnitaire: Number(l.prixUnitaire) })),
       })),

@@ -14,6 +14,9 @@ enum ErreurChamp {
   expirationAvantDelivrance,
   carteExpiree,
   naissanceIncoherente,
+  nomTropCourt,
+  descriptionTropCourte,
+  montantInvalide,
 }
 
 ErreurChamp? validerRequis(String? valeur) =>
